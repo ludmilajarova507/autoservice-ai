@@ -8,8 +8,12 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "neon:auth": "neonctl auth",
+    "neon:me": "neonctl me",
+    "neon:projects": "neonctl projects list",
     "db:push": "drizzle-kit push",
     "db:seed": "tsx src/db/seed.ts",
+    "db:studio": "drizzle-kit studio",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -39,6 +43,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "neonctl": "^9.11.4",
     "tailwindcss": "4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^5"

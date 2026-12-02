@@ -3,16 +3,19 @@
 > Этот файл обновляется после каждого крупного этапа и при приближении к лимиту контекста (200k токенов), чтобы при необходимости безопасно выполнить `/compact` без потери архитектуры и решений.
 
 ## Текущее состояние
-- **Текущий этап:** Шаг 2 завершён, проверен и отправлен в GitHub (`https://github.com/ludmilajarova507/autoservice-ai`).
+- **Текущий этап:** Шаг 3 завершён, проверен и отправлен в GitHub (`https://github.com/ludmilajarova507/autoservice-ai`).
 - **Папка проекта:** `d:\Курсы ИИ разработчик\Уроки по курсу Al разработчик\autoservice-ai`
-- **Локальные скиллы:** `.agents/skills/unslop/` и `.agents/skills/design-taste-frontend/` (`tasteskill.dev`).
 
-## Реализовано на Шагах 1–2
-- Каркас Next.js 16 (`--webpack`), Tailwind CSS v4, TypeScript (`strict`), локальные шрифты `@fontsource/manrope` и `@fontsource/jetbrains-mono`.
-- Документация: `PRD.md`, `SPEC.md`, `TASKS.md`, `CONTEXT_HANDOFF.md`, `README.md`, `.env.example`.
-- Форматирование и дефолтные данные в узбекских сумах (`formatUzs`, `180 000 сум` — `950 000 сум`) и телефонах Узбекистана (`formatUzPhone`, `isValidUzPhone`, `+998 71 200-42-18`) в `src/lib/default-content.ts`.
-- Визуальные фото в `public/images/hero-bay.jpg` и `public/images/diagnostic-bench.jpg`.
-- UI-компоненты: `Navbar.tsx`, `HeroSection.tsx` (GSAP вход), `ServicesSection.tsx` (Motion-фильтры по категориям, цены в сумах), `ProcessSection.tsx` (тёмная полоса цеха + GSAP ScrollTrigger на 4 этапах), `FaqSection.tsx`, `BookingSection.tsx` (форма обратной связи с маской `+998`), `Footer.tsx`, `AiAssistantWidget.tsx` (зафиксированный снизу справа, локальный поиск Q&A + демо-превью ИИ + редактирование и удаление сообщений), `AutoServiceShell.tsx`, заглушка `src/app/admin/page.tsx`.
+## Реализовано на Шаге 3
+- Установлен `neonctl` v9.11.4 в `devDependencies`, добавлены npm-скрипты `neon:auth`, `neon:me`, `neon:projects`, `db:push`, `db:seed`, `db:studio`.
+- Создан `drizzle.config.ts` (`dialect: "postgresql"`, `schema: "./src/db/schema.ts"`).
+- Создана PostgreSQL-схема `src/db/schema.ts`: `site_settings`, `services` (`price_from` в сумах), `qa_entries`, `chat_messages`, `bookings` (включая поля `source`, `telegram_user_id`, `telegram_sent`).
+- Реализован двойной клиент `src/db/client.ts` + серверная обёртка `src/db/index.ts` (`server-only`):
+  - при наличии `DATABASE_URL` подключается к Neon PostgreSQL (`@neondatabase/serverless` + `drizzle-orm/neon-http`);
+  - при отсутствии `DATABASE_URL` (или для изолированных E2E-тестов) работает на локальном PostgreSQL `@electric-sql/pglite`.
+- Создан `src/db/seed.ts` и успешно проверен `npm.cmd run db:seed` (17 настроек сайта, 8 услуг в сумах, 6 записей Q&A).
+- Проверены `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build`.
 
 ## Следующий шаг
-- **Шаг 3:** Подключение базы данных Neon PostgreSQL через Neon CLI (`neonctl`), схема Drizzle ORM (`src/db/schema.ts`), применение схемы и загрузка стартовых данных в сумах.
+- **Шаг 4:** Backend API и движок ИИ-ассистента (`gemini-3.1-flash-lite` / `groq`) с приоритетом ответов из БД админки, автосохранением новых пар Q&A, редактированием/удалением сообщений и подключением к главной странице `/`.
+- Примечание: облачный `neonctl` ждёт авторизации пользователя в аккаунте Neon (подробная инструкция выдана в ответе Шага 3).

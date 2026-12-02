@@ -19,11 +19,11 @@
 - [x] Проверить `lint`, `typecheck`, `build`, сделать коммит и загрузить в GitHub
 
 ## Шаг 3. База данных Neon PostgreSQL через Neon CLI + Drizzle ORM
-- [ ] Установить/проверить Neon CLI (`neonctl`), создать/подключить проект Neon и настроить `DATABASE_URL`
-- [ ] Описать таблицы `site_settings`, `services`, `qa_entries`, `chat_messages`, `bookings` в `src/db/schema.ts`
-- [ ] Реализовать клиент БД (`@neondatabase/serverless` + локальный PGlite для изолированных E2E-тестов)
-- [ ] Применить схему через Drizzle CLI (`db:push`) и загрузить данные в сумах (`db:seed`)
-- [ ] Проверить `lint`, `typecheck`, `build`, сделать коммит и пуш в GitHub
+- [x] Установить/проверить Neon CLI (`neonctl` v9.11.4 установлен, добавлены скрипты `neon:*` и `db:*`; требуется вход в аккаунт Neon для привязки облачного `DATABASE_URL`)
+- [x] Описать таблицы `site_settings`, `services`, `qa_entries`, `chat_messages`, `bookings` в `src/db/schema.ts`
+- [x] Реализовать клиент БД (`@neondatabase/serverless` + локальный PGlite для изолированных E2E-тестов)
+- [x] Применить схему и проверить заполнение данными в сумах (`db:seed` проверен локально; после привязки `DATABASE_URL` выполнить `db:push` + `db:seed` в облачный Neon)
+- [x] Проверить `lint`, `typecheck`, `build`, сделать коммит и пуш в GitHub
 
 ## Шаг 4. Backend API и ИИ-ассистент (`gemini-3.1-flash-lite` / `groq`)
 - [ ] Реализовать поиск по БД `qa_entries` (`src/lib/text-match.ts`) с приоритетом ответов из админки

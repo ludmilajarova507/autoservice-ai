@@ -1,41 +1,53 @@
-# TASKS — План и прогресс разработки «Апекс Сервис»
+# TASKS — Пошаговый план разработки «Апекс Сервис»
 
-## Этап 1. Инициализация проекта, локальные скиллы и документация
-- [x] Создать папку `autoservice-ai` и структуру Next.js 16 + TypeScript + Tailwind v4 + Motion + GSAP
+> Работа ведётся строго по одному шагу за раз: после выполнения каждого шага — проверка `lint`, `typecheck`, `build`, коммит и загрузка в GitHub.
+
+## Шаг 1. Инициализация проекта, локальные скиллы и документация
+- [x] Создать папку `autoservice-ai` и структуру Next.js 16 (`--webpack`) + TypeScript + Tailwind v4 + Motion + GSAP
 - [x] Локально подключить скиллы `unslop` и `design-taste-frontend` (`tasteskill.dev`) в `.agents/skills/`
-- [x] Изучить `SKILL.md` обоих скиллов перед проектированием интерфейса
+- [x] Изучить `SKILL.md` и правила обоих скиллов
 - [x] Создать `PRD.md`, `SPEC.md`, `TASKS.md`, `CONTEXT_HANDOFF.md`, `README.md`, `.env.example`
 - [x] Проверить `lint`, `typecheck`, `build` и загрузить проект в GitHub
 
-## Этап 2. База данных Neon PostgreSQL + Drizzle ORM
-- [ ] Настроить `drizzle.config.ts` для PostgreSQL
+## Шаг 2. Визуальная часть сайта автосервиса (в узбекских сумах и с форматом `+998`)
+- [x] Обновить `PRD.md`, `SPEC.md`, `TASKS.md`, `README.md` и `.env.example` под сумы (`UZS`), номера `+998`, Neon CLI и Telegram Mini App + Bot
+- [x] Сгенерировать чистые визуалы автосервиса в `public/images/` (`hero-bay.jpg`, `diagnostic-bench.jpg`)
+- [x] Создать `src/lib/default-content.ts` с прайсом в сумах (`сум`), телефонами `+998` и базовыми Q&A
+- [x] Сверстать все секции `/` строго по правилам `unslop` и `design-taste-frontend` с анимациями `motion` и `gsap` (`ScrollTrigger`)
+- [x] Сверстать зафиксированный снизу справа виджет ИИ-ассистента (демо-режим с поддержкой редактирования и удаления сообщений в UI)
+- [x] Добавить заглушку `/admin` для навигации до реализации Шага 5
+- [x] Проверить `lint`, `typecheck`, `build`, сделать коммит и загрузить в GitHub
+
+## Шаг 3. База данных Neon PostgreSQL через Neon CLI + Drizzle ORM
+- [ ] Установить/проверить Neon CLI (`neonctl`), создать/подключить проект Neon и настроить `DATABASE_URL`
 - [ ] Описать таблицы `site_settings`, `services`, `qa_entries`, `chat_messages`, `bookings` в `src/db/schema.ts`
-- [ ] Реализовать подключение к Neon (`@neondatabase/serverless`) и локальный fallback `@electric-sql/pglite` для тестов
-- [ ] Добавить `src/db/defaults.ts` и `src/db/seed.ts`
+- [ ] Реализовать клиент БД (`@neondatabase/serverless` + локальный PGlite для изолированных E2E-тестов)
+- [ ] Применить схему через Drizzle CLI (`db:push`) и загрузить данные в сумах (`db:seed`)
 - [ ] Проверить `lint`, `typecheck`, `build`, сделать коммит и пуш в GitHub
 
-## Этап 3. Backend API и ИИ-ассистент (БД → Gemini 3.1 Flash Lite / Groq → автозапись)
-- [ ] Реализовать `src/lib/text-match.ts` (нормализация и поиск совпадений в `qa_entries`)
-- [ ] Реализовать `src/lib/ai-client.ts` (`gemini-3.1-flash-lite` через `@google/genai` + поддержка `groq`)
-- [ ] Реализовать `src/lib/auth.ts` (HMAC cookie-сессия для `/admin`) и `src/lib/content.ts`
-- [ ] Создать все REST API маршруты (`/api/content`, `/api/bookings`, `/api/assistant/*`, `/api/admin/*`)
+## Шаг 4. Backend API и ИИ-ассистент (`gemini-3.1-flash-lite` / `groq`)
+- [ ] Реализовать поиск по БД `qa_entries` (`src/lib/text-match.ts`) с приоритетом ответов из админки
+- [ ] Реализовать вызов `gemini-3.1-flash-lite` (`@google/genai`) и `groq` при отсутствии ответа в БД + автозапись нового вопроса и ответа в Neon
+- [ ] Реализовать API редактирования и удаления сообщений (`PATCH` / `DELETE /api/assistant/messages/[id]`)
+- [ ] Подключить главную страницу `/` и виджет ассистента к реальным API и Neon БД
 - [ ] Проверить `lint`, `typecheck`, `build`, сделать коммит и пуш в GitHub
 
-## Этап 4. Живой анимированный сайт автосервиса и виджет ИИ-ассистента
-- [ ] Подготовить визуальные материалы автосервиса в `public/images/`
-- [ ] Сверстать главную страницу `/` строго по правилам `unslop` и `design-taste-frontend`
-- [ ] Добавить GSAP + ScrollTrigger и Motion-анимации (`prefers-reduced-motion`)
-- [ ] Реализовать зафиксированный снизу справа виджет ИИ-ассистента с меткой источника и редактированием/удалением сообщений
+## Шаг 5. Админ-панель (`/admin`)
+- [ ] Реализовать защищённый вход (`ADMIN_PASSWORD`, HMAC cookie)
+- [ ] Реализовать редактирование контента сайта (`site_settings`) и услуг в сумах (`services`)
+- [ ] Реализовать управление базой вопросов и ответов (`qa_entries`: поиск, фильтр, создание, редактирование, удаление)
+- [ ] Реализовать просмотр, редактирование и удаление сообщений диалогов (`chat_messages`)
+- [ ] Реализовать раздел обратной связи / заявок (`bookings`: статусы, удаление)
 - [ ] Проверить `lint`, `typecheck`, `build`, сделать коммит и пуш в GitHub
 
-## Этап 5. Админ-панель `/admin`
-- [ ] Реализовать страницу входа и защищённый интерфейс `/admin`
-- [ ] Реализовать вкладку редактирования контента сайта (`site_settings`)
-- [ ] Реализовать управление услугами (`services`), базой Q&A (`qa_entries`), сообщениями (`chat_messages`) и заявками (`bookings`)
+## Шаг 6. Telegram Mini App и интеграция с Telegram-ботом
+- [ ] Подготовить проект к запуску как Telegram Mini App (WebApp SDK, safe-area, адаптация интерфейса, валидация `initData`)
+- [ ] Настроить единого Telegram-бота: отправка обратной связи и заявок с сайта и Mini App в админ-панель и в того же бота
+- [ ] Добавить отображение статуса доставки в Telegram в админ-панели
 - [ ] Проверить `lint`, `typecheck`, `build`, сделать коммит и пуш в GitHub
 
-## Этап 6. E2E-тестирование Playwright, линтеры и финальный релиз
-- [ ] Настроить `playwright.config.ts` с изолированной локальной БД
-- [ ] Написать и прогнать E2E-тесты (`tests/autoservice.spec.ts`)
-- [ ] Провести финальный прогон `lint`, `typecheck`, `build` и `test:e2e`
-- [ ] Обновить `TASKS.md` и `CONTEXT_HANDOFF.md`, сделать финальный коммит и пуш в GitHub
+## Шаг 7. E2E-тесты Playwright, линтеры и финальный релиз
+- [ ] Настроить `playwright.config.ts` и написать полный набор E2E-тестов (`tests/autoservice.spec.ts`)
+- [ ] Прогнать E2E-тесты Playwright (UI, анимации, БД-ответ, ИИ-фоллбэк с записью в БД, редактирование/удаление сообщений, админка, обратная связь и бот-webhook mock)
+- [ ] Провести финальный прогон `lint`, `typecheck`, `build`
+- [ ] Обновить `TASKS.md` и `CONTEXT_HANDOFF.md`, выполнить финальный коммит и пуш в GitHub

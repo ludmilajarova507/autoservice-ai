@@ -9,12 +9,16 @@
   --bg-page: #f7f4ee;
   --bg-card: #fdfbf7;
   --bg-raised: #efe9df;
+  --bg-workshop: #161513;
+  --bg-workshop-card: #1f1d1a;
   --text-primary: #1f1b16;
   --text-secondary: #5e554a;
   --text-muted: #7b7266;
   --accent: #c2410c;
   --accent-hover: #9a3412;
-  --hairline: rgba(31, 27, 22, 0.08);
+  --hairline: rgba(31, 27, 22, 0.09);
+  --hairline-dark: rgba(239, 233, 222, 0.12);
+  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
@@ -24,4 +28,15 @@ html {
 body {
   background-color: var(--bg-page);
   color: var(--text-primary);
+  overflow-x: clip;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

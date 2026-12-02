@@ -3,22 +3,16 @@
 > Этот файл обновляется после каждого крупного этапа и при приближении к лимиту контекста (200k токенов), чтобы при необходимости безопасно выполнить `/compact` без потери архитектуры и решений.
 
 ## Текущее состояние
-- **Текущий этап:** Этап 1 завершён — проект инициализирован, скиллы `unslop` и `design-taste-frontend` подключены, `PRD.md`, `SPEC.md`, `TASKS.md` созданы, `lint`/`typecheck`/`build` пройдены. Переходим к Этапу 2 (Neon PostgreSQL + Drizzle ORM).
+- **Текущий этап:** Шаг 2 завершён, проверен и отправлен в GitHub (`https://github.com/ludmilajarova507/autoservice-ai`).
 - **Папка проекта:** `d:\Курсы ИИ разработчик\Уроки по курсу Al разработчик\autoservice-ai`
-- **Локальные скиллы:**
-  - `.agents/skills/unslop/` (`heydamir/unslop`)
-  - `.agents/skills/design-taste-frontend/` (`Leonxlnx/taste-skill`, `tasteskill.dev`)
-- **Шрифты:** локальные `@fontsource/manrope` и `@fontsource/jetbrains-mono` (автономная сборка без доступа к `fonts.googleapis.com`).
+- **Локальные скиллы:** `.agents/skills/unslop/` и `.agents/skills/design-taste-frontend/` (`tasteskill.dev`).
 
-## Ключевые архитектурные решения
-1. При отсутствии `DATABASE_URL` приложение автоматически использует локальный PostgreSQL-движок PGlite (`.pglite-data` или `.pglite-test`), что гарантирует воспроизводимые E2E-тесты без зависимости от внешней сети, а при указании `DATABASE_URL` подключается напрямую к Neon PostgreSQL через `drizzle-orm/neon-http`.
-2. Ассистент сначала ищет ответ в таблице `qa_entries` (админ-БД). Если совпадение найдено — выдаёт его (`source: "database"`). Если нет — запрашивает `gemini-3.1-flash-lite` (или `groq`) и автоматически сохраняет вопрос и ответ в `qa_entries` (`source: "ai"`).
-3. Каждое сообщение в `chat_messages` можно редактировать (`PATCH`) и удалять (`DELETE`) как из пользовательского виджета, так и из админ-панели.
-4. На Windows сборка и запуск выполняются строго с `--webpack`, а команды в PowerShell — через `npm.cmd` / `npx.cmd`.
+## Реализовано на Шагах 1–2
+- Каркас Next.js 16 (`--webpack`), Tailwind CSS v4, TypeScript (`strict`), локальные шрифты `@fontsource/manrope` и `@fontsource/jetbrains-mono`.
+- Документация: `PRD.md`, `SPEC.md`, `TASKS.md`, `CONTEXT_HANDOFF.md`, `README.md`, `.env.example`.
+- Форматирование и дефолтные данные в узбекских сумах (`formatUzs`, `180 000 сум` — `950 000 сум`) и телефонах Узбекистана (`formatUzPhone`, `isValidUzPhone`, `+998 71 200-42-18`) в `src/lib/default-content.ts`.
+- Визуальные фото в `public/images/hero-bay.jpg` и `public/images/diagnostic-bench.jpg`.
+- UI-компоненты: `Navbar.tsx`, `HeroSection.tsx` (GSAP вход), `ServicesSection.tsx` (Motion-фильтры по категориям, цены в сумах), `ProcessSection.tsx` (тёмная полоса цеха + GSAP ScrollTrigger на 4 этапах), `FaqSection.tsx`, `BookingSection.tsx` (форма обратной связи с маской `+998`), `Footer.tsx`, `AiAssistantWidget.tsx` (зафиксированный снизу справа, локальный поиск Q&A + демо-превью ИИ + редактирование и удаление сообщений), `AutoServiceShell.tsx`, заглушка `src/app/admin/page.tsx`.
 
-## Что осталось сделать
-- Этап 2: Схема БД Drizzle, драйвер Neon + PGlite и seed.
-- Этап 3: API-маршруты и логика ассистента.
-- Этап 4: Анимированный сайт автосервиса и виджет ИИ-ассистента.
-- Этап 5: Админ-панель `/admin`.
-- Этап 6: Playwright E2E-тесты и финальная проверка.
+## Следующий шаг
+- **Шаг 3:** Подключение базы данных Neon PostgreSQL через Neon CLI (`neonctl`), схема Drizzle ORM (`src/db/schema.ts`), применение схемы и загрузка стартовых данных в сумах.

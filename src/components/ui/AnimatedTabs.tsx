@@ -1,0 +1,54 @@
+"use client";
+
+import { motion } from "motion/react";
+
+interface AnimatedTabsProps {
+  items: readonly string[];
+  activeItem: string;
+  onChange: (item: string) => void;
+  layoutId?: string;
+  ariaLabel?: string;
+}
+
+export function AnimatedTabs({
+  items,
+  activeItem,
+  onChange,
+  layoutId = "animatedTabPill",
+  ariaLabel = "Фильтр категорий",
+}: AnimatedTabsProps) {
+  return (
+    <div
+      role="tablist"
+      aria-label={ariaLabel}
+      className="inline-flex flex-wrap gap-1.5 rounded-xl border border-white/10 bg-[#111113] p-1.5"
+    >
+      {items.map((item) => {
+        const isActive = activeItem === item;
+        return (
+          <button
+            key={item}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
+            onClick={() => onChange(item)}
+            className={`relative inline-flex h-9 items-center rounded-lg px-3.5 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C] ${
+              isActive
+                ? "text-[#09090B]"
+                : "text-[#A1A1AA] hover:text-[#FAFAFA]"
+            }`}
+          >
+            {isActive && (
+              <motion.span
+                layoutId={layoutId}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-0 rounded-lg bg-[#FAFAFA]"
+              />
+            )}
+            <span className="relative z-10">{item}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { SiteContent } from "@/lib/default-content";
 
 interface FooterProps {
@@ -7,36 +6,36 @@ interface FooterProps {
 
 export function Footer({ content }: FooterProps) {
   return (
-    <footer className="bg-[#F7F4EE] py-12">
-      <div className="mx-auto flex max-w-[1320px] flex-col justify-between gap-6 px-6 md:flex-row md:items-center md:px-10">
+    <footer className="bg-[#09090B] py-12">
+      <div className="mx-auto flex max-w-[1280px] flex-col justify-between gap-6 px-4 md:flex-row md:items-center md:px-6">
         <div>
-          <div className="text-[16px] font-semibold text-[#1F1B16]">
+          <div className="text-[15px] font-semibold text-[#FAFAFA]">
             {content.brandName}
           </div>
-          <p className="mt-1 text-[13px] text-[#7B7266]">
+          <p className="mt-1 text-[13px] text-[#71717A]">
             {content.address} · {content.workingHours}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-6 text-[13px] text-[#5E554A]">
-          <a href="#services" className="hover:text-[#1F1B16]">
-            Услуги и цены
+        <div className="flex flex-wrap items-center gap-6 text-[13px] text-[#A1A1AA]">
+          <a href="#services" className="transition-colors hover:text-[#FAFAFA]">
+            Услуги
           </a>
-          <a href="#process" className="hover:text-[#1F1B16]">
-            Этапы работы
+          <a href="#bento" className="transition-colors hover:text-[#FAFAFA]">
+            Стандарты
           </a>
-          <a href="#faq" className="hover:text-[#1F1B16]">
-            База знаний
+          <a href="#process" className="transition-colors hover:text-[#FAFAFA]">
+            Этапы
           </a>
-          <a href="#booking" className="hover:text-[#1F1B16]">
+          <a href="#faq" className="transition-colors hover:text-[#FAFAFA]">
+            Вопросы
+          </a>
+          <a href="#booking" className="transition-colors hover:text-[#FAFAFA]">
             Обратная связь
           </a>
-          <Link href="/admin" className="hover:text-[#1F1B16]">
-            Панель администратора
-          </Link>
         </div>
 
-        <div className="font-mono text-[12px] text-[#7B7266] tabular-nums">
+        <div className="font-mono text-[12px] text-[#71717A] tabular-nums">
           © 2026 {content.brandName}
         </div>
       </div>

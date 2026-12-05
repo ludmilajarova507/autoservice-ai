@@ -7,9 +7,9 @@ import "@fontsource/jetbrains-mono/500.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Апекс Сервис — Точная диагностика и ремонт автомобилей",
+  title: "Апекс Сервис — Точная диагностика и ремонт автомобилей в Ташкенте",
   description:
-    "Автотехцентр с прозрачным прайсом, гарантией на работы и мгновенным ИИ-ассистентом на базе знаний мастеров.",
+    "Автотехцентр полного цикла в Ташкенте: компьютерная диагностика, ТО, ремонт ДВС и ходовой с гарантией до 24 месяцев и ценами в сумах.",
 };
 
 export default function RootLayout({
@@ -23,7 +23,7 @@ export default function RootLayout({
         <meta name="page-type" content="service" />
         <meta name="site-kind" content="other" />
       </head>
-      <body className="font-sans antialiased selection:bg-[#C2410C]/15 selection:text-[#1F1B16]">
+      <body className="bg-[#09090B] font-sans text-[#FAFAFA] antialiased selection:bg-[#EA580C]/30 selection:text-[#FAFAFA]">
         {children}
       </body>
     </html>

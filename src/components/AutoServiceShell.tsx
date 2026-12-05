@@ -11,6 +11,7 @@ import {
 } from "@/lib/default-content";
 import { Navbar } from "./Navbar";
 import { HeroSection } from "./HeroSection";
+import { BentoHighlights } from "./BentoHighlights";
 import { ServicesSection } from "./ServicesSection";
 import { ProcessSection } from "./ProcessSection";
 import { FaqSection } from "./FaqSection";
@@ -43,7 +44,7 @@ export function AutoServiceShell({
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F4EE] text-[#1F1B16]">
+    <div className="min-h-screen bg-[#09090B] text-[#FAFAFA]">
       <Navbar
         brandName={content.brandName}
         phone={content.phone}
@@ -52,6 +53,11 @@ export function AutoServiceShell({
 
       <main>
         <HeroSection
+          content={content}
+          onOpenAssistant={() => setAssistantOpen(true)}
+        />
+
+        <BentoHighlights
           content={content}
           onOpenAssistant={() => setAssistantOpen(true)}
         />

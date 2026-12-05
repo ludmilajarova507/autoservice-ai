@@ -111,7 +111,7 @@ export function AiAssistantWidget({
           id: assistantMsgId,
           sessionId: "preview",
           role: "assistant",
-          content: `По вашему вопросу «${trimmed}»: в рабочей версии (после подключения Neon и Gemini 3.1 Flash Lite на Шагах 3–4) ответ формируется ИИ-агентом с учётом прайса в сумах и автоматически сохраняется в базу знаний. Для срочной записи позвоните +998 71 200-42-18.`,
+          content: `По вашему вопросу «${trimmed}»: в рабочей версии после подключения Gemini 3.1 Flash Lite и Neon ответ формируется с учётом прайса в сумах и автоматически сохраняется в базу знаний. Для срочной записи звоните +998 71 200-42-18.`,
           source: "ai",
           qaEntryId: null,
           createdAt: timestamp,
@@ -159,14 +159,14 @@ export function AiAssistantWidget({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.97 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-3 flex h-[500px] w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-2xl border border-[#1F1B16]/15 bg-[#FDFBF7] shadow-[0_16px_48px_rgba(31,27,22,0.16)]"
+            className="mb-3 flex h-[500px] w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#111113]/95 backdrop-blur-xl shadow-[0_24px_64px_rgba(0,0,0,0.65)]"
           >
-            <div className="flex items-center justify-between border-b border-[#1F1B16]/10 bg-[#161513] px-4 py-3.5 text-[#EFE9DE]">
+            <div className="flex items-center justify-between border-b border-white/10 bg-[#18181B] px-4 py-3.5 text-[#FAFAFA]">
               <div>
                 <div className="text-[14px] font-medium">
                   Ассистент техцентра
                 </div>
-                <div className="mt-0.5 font-mono text-[11px] text-[#AAA398]">
+                <div className="mt-0.5 font-mono text-[11px] text-[#A1A1AA]">
                   База знаний · Gemini 3.1 Flash Lite / Groq
                 </div>
               </div>
@@ -174,19 +174,19 @@ export function AiAssistantWidget({
                 type="button"
                 onClick={() => onToggle(false)}
                 aria-label="Свернуть окно ассистента"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#AAA398] transition-colors duration-150 hover:bg-[#262421] hover:text-[#EFE9DE]"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#A1A1AA] transition-colors duration-150 hover:bg-white/[0.08] hover:text-[#FAFAFA]"
               >
                 <X className="h-4 w-4" strokeWidth={1.5} />
               </button>
             </div>
 
-            <div className="flex flex-wrap gap-1.5 border-b border-[#1F1B16]/8 bg-[#F7F4EE] px-3 py-2.5">
+            <div className="flex flex-wrap gap-1.5 border-b border-white/8 bg-[#09090B]/70 px-3 py-2.5">
               {STARTER_QUESTIONS.map((q) => (
                 <button
                   key={q}
                   type="button"
                   onClick={() => submitQuestion(q)}
-                  className="rounded-md border border-[#1F1B16]/10 bg-[#FDFBF7] px-2.5 py-1 text-left text-[12px] text-[#5E554A] transition-colors duration-150 hover:border-[#C2410C]/40 hover:text-[#1F1B16]"
+                  className="rounded-lg border border-white/10 bg-[#18181B] px-2.5 py-1 text-left text-[12px] text-[#D4D4D8] transition-colors duration-150 hover:border-[#EA580C]/50 hover:text-[#FAFAFA]"
                 >
                   {q}
                 </button>
@@ -211,13 +211,16 @@ export function AiAssistantWidget({
                     <div
                       className={`max-w-[88%] rounded-xl px-3.5 py-2.5 text-[13px] leading-[1.55] ${
                         isUser
-                          ? "bg-[#1F1B16] text-[#F7F4EE]"
-                          : "border border-[#1F1B16]/10 bg-[#F7F4EE] text-[#1F1B16]"
+                          ? "bg-[#FAFAFA] text-[#09090B]"
+                          : "border border-white/10 bg-[#18181B] text-[#E4E4E7]"
                       }`}
                     >
                       {!isUser && (
-                        <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[11px] text-[#7B7266]">
-                          <Database className="h-3 w-3 text-[#C2410C]" strokeWidth={1.5} />
+                        <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[11px] text-[#A1A1AA]">
+                          <Database
+                            className="h-3 w-3 text-[#EA580C]"
+                            strokeWidth={1.5}
+                          />
                           <span>
                             {message.source === "database"
                               ? "База знаний"
@@ -233,13 +236,13 @@ export function AiAssistantWidget({
                             onChange={(e) => setEditDraft(e.target.value)}
                             rows={3}
                             aria-label="Редактировать текст сообщения"
-                            className="w-full rounded-md border border-[#1F1B16]/20 bg-[#FDFBF7] p-2 text-[13px] text-[#1F1B16] focus:border-[#C2410C] focus:outline-none"
+                            className="w-full rounded-md border border-white/20 bg-[#09090B] p-2 text-[13px] text-[#FAFAFA] focus:border-[#EA580C] focus:outline-none"
                           />
                           <div className="flex items-center justify-end gap-1.5">
                             <button
                               type="button"
                               onClick={() => saveEdit(message.id)}
-                              className="inline-flex h-7 items-center gap-1 rounded-md bg-[#C2410C] px-2.5 text-[12px] font-medium text-[#FDFBF7]"
+                              className="inline-flex h-7 items-center gap-1 rounded-md bg-[#EA580C] px-2.5 text-[12px] font-medium text-white"
                             >
                               <Check className="h-3 w-3" strokeWidth={1.5} />
                               <span>Сохранить</span>
@@ -247,7 +250,7 @@ export function AiAssistantWidget({
                             <button
                               type="button"
                               onClick={() => setEditingId(null)}
-                              className="inline-flex h-7 items-center rounded-md border border-[#1F1B16]/15 bg-[#FDFBF7] px-2 text-[12px] text-[#5E554A]"
+                              className="inline-flex h-7 items-center rounded-md border border-white/15 bg-[#18181B] px-2 text-[12px] text-[#D4D4D8]"
                             >
                               Отмена
                             </button>
@@ -259,13 +262,13 @@ export function AiAssistantWidget({
                     </div>
 
                     {!isEditing && (
-                      <div className="mt-1 flex items-center gap-2 px-1">
+                      <div className="mt-1 flex items-center gap-2.5 px-1">
                         <button
                           type="button"
                           data-testid="edit-message-btn"
                           onClick={() => startEdit(message)}
                           aria-label="Редактировать сообщение"
-                          className="inline-flex items-center gap-1 text-[11px] text-[#7B7266] transition-colors duration-150 hover:text-[#1F1B16]"
+                          className="inline-flex items-center gap-1 text-[11px] text-[#71717A] transition-colors duration-150 hover:text-[#FAFAFA]"
                         >
                           <Pencil className="h-3 w-3" strokeWidth={1.5} />
                           <span>Изменить</span>
@@ -275,7 +278,7 @@ export function AiAssistantWidget({
                           data-testid="delete-message-btn"
                           onClick={() => deleteMessage(message.id)}
                           aria-label="Удалить сообщение"
-                          className="inline-flex items-center gap-1 text-[11px] text-[#7B7266] transition-colors duration-150 hover:text-[#DC2626]"
+                          className="inline-flex items-center gap-1 text-[11px] text-[#71717A] transition-colors duration-150 hover:text-[#F87171]"
                         >
                           <Trash2 className="h-3 w-3" strokeWidth={1.5} />
                           <span>Удалить</span>
@@ -289,7 +292,7 @@ export function AiAssistantWidget({
 
             <form
               onSubmit={handleFormSubmit}
-              className="flex items-center gap-2 border-t border-[#1F1B16]/10 bg-[#FDFBF7] p-3"
+              className="flex items-center gap-2 border-t border-white/10 bg-[#18181B] p-3"
             >
               <input
                 data-testid="assistant-input"
@@ -298,13 +301,13 @@ export function AiAssistantWidget({
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder="Задайте вопрос по ремонту или ценам"
                 aria-label="Вопрос ассистенту"
-                className="h-10 flex-1 rounded-lg border border-[#1F1B16]/15 bg-[#F7F4EE] px-3 text-[13px] text-[#1F1B16] placeholder:text-[#7B7266] focus:border-[#C2410C] focus:outline-none"
+                className="h-10 flex-1 rounded-lg border border-white/12 bg-[#09090B] px-3 text-[13px] text-[#FAFAFA] placeholder:text-[#71717A] focus:border-[#EA580C] focus:outline-none"
               />
               <button
                 data-testid="assistant-send"
                 type="submit"
                 aria-label="Отправить вопрос"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#C2410C] text-[#FDFBF7] transition-[background-color,transform] duration-150 hover:bg-[#9A3412] active:scale-[0.98]"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EA580C] text-white transition-[background-color,transform] duration-150 hover:bg-[#C2410C] active:scale-[0.98]"
               >
                 <Send className="h-4 w-4" strokeWidth={1.5} />
               </button>
@@ -319,9 +322,11 @@ export function AiAssistantWidget({
           data-testid="assistant-toggle"
           onClick={() => onToggle(!isOpen)}
           aria-expanded={isOpen}
-          className="inline-flex h-12 items-center gap-2.5 rounded-xl border border-[#1F1B16]/15 bg-[#161513] px-4 text-[14px] font-medium text-[#EFE9DE] shadow-[0_8px_24px_rgba(31,27,22,0.18)] transition-[background-color,transform] duration-150 hover:bg-[#262421] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C2410C]"
+          className="inline-flex h-12 items-center gap-2.5 rounded-xl border border-white/15 bg-[#111113]/95 px-4 text-[14px] font-medium text-[#FAFAFA] backdrop-blur-xl shadow-[0_12px_36px_rgba(0,0,0,0.55)] transition-[border-color,background-color,transform] duration-150 hover:border-[#EA580C]/60 hover:bg-[#18181B] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C]"
         >
-          <MessageSquare className="h-[18px] w-[18px] text-[#E06D3B]" strokeWidth={1.5} />
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EA580C]/15 text-[#EA580C]">
+            <MessageSquare className="h-4 w-4" strokeWidth={1.5} />
+          </span>
           <span>{isOpen ? "Скрыть ассистента" : "ИИ-мастер"}</span>
         </button>
       </div>

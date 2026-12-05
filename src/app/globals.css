@@ -6,18 +6,15 @@
 }
 
 :root {
-  --bg-page: #f7f4ee;
-  --bg-card: #fdfbf7;
-  --bg-raised: #efe9df;
-  --bg-workshop: #161513;
-  --bg-workshop-card: #1f1d1a;
-  --text-primary: #1f1b16;
-  --text-secondary: #5e554a;
-  --text-muted: #7b7266;
-  --accent: #c2410c;
-  --accent-hover: #9a3412;
-  --hairline: rgba(31, 27, 22, 0.09);
-  --hairline-dark: rgba(239, 233, 222, 0.12);
+  --bg-page: #09090b;
+  --bg-surface: #111113;
+  --bg-elevated: #18181b;
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --accent: #ea580c;
+  --accent-soft: #f97316;
+  --hairline: rgba(255, 255, 255, 0.09);
   --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -33,6 +30,13 @@ body {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.bg-architectural-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 @media (prefers-reduced-motion: reduce) {

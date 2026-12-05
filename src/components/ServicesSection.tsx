@@ -8,6 +8,8 @@ import {
   SERVICE_CATEGORIES,
   type ServiceItem,
 } from "@/lib/default-content";
+import { AnimatedTabs } from "./ui/AnimatedTabs";
+import { SpotlightCard } from "./ui/SpotlightCard";
 
 interface ServicesSectionProps {
   services: ServiceItem[];
@@ -22,12 +24,12 @@ export function ServicesSection({
 
   const categories = useMemo(() => {
     const present = new Set(services.map((s) => s.category));
-    const ordered = SERVICE_CATEGORIES.filter(
+    const ordered: string[] = SERVICE_CATEGORIES.filter(
       (cat) => cat === "Все" || present.has(cat)
     );
     for (const cat of present) {
-      if (!ordered.includes(cat as (typeof SERVICE_CATEGORIES)[number])) {
-        ordered.push(cat as (typeof SERVICE_CATEGORIES)[number]);
+      if (!ordered.includes(cat)) {
+        ordered.push(cat);
       }
     }
     return ordered;
@@ -41,114 +43,91 @@ export function ServicesSection({
   return (
     <section
       id="services"
-      className="border-b border-[#1F1B16]/10 bg-[#F7F4EE] py-16 md:py-24"
+      className="border-b border-white/10 bg-[#09090B] py-16 md:py-24"
     >
-      <div className="mx-auto max-w-[1320px] px-6 md:px-10">
+      <div className="mx-auto max-w-[1280px] px-4 md:px-6">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <p className="font-mono text-[13px] text-[#7B7266]">
-              [01] Прайс-лист
+            <p className="font-mono text-[12px] text-[#EA580C]">
+              [02] Прайс-лист
             </p>
-            <h2 className="mt-2 text-[28px] leading-[1.15] font-medium tracking-[-0.015em] text-[#1F1B16] md:text-[36px]">
+            <h2 className="mt-2 text-[28px] leading-[1.12] font-medium tracking-[-0.02em] text-[#FAFAFA] md:text-[38px]">
               Услуги и базовые цены в сумах
             </h2>
           </div>
-          <p className="max-w-[28rem] text-[15px] leading-[1.55] text-[#5E554A]">
-            Итоговая стоимость фиксируется в заказ-наряде после диагностики на
-            подъёмнике и не меняется в процессе ремонта.
+          <p className="max-w-[28rem] text-[14px] leading-[1.6] text-[#A1A1AA]">
+            Окончательная стоимость рассчитывается в сумах по регламентным
+            нормо-часам до начала ремонта.
           </p>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Фильтр услуг по категориям"
-          className="mt-8 flex flex-wrap gap-2"
-        >
-          {categories.map((category) => {
-            const isSelected = activeCategory === category;
-            return (
-              <button
-                key={category}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                onClick={() => setActiveCategory(category)}
-                className={`relative inline-flex h-10 items-center rounded-lg px-4 text-[14px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C2410C] ${
-                  isSelected
-                    ? "text-[#FDFBF7]"
-                    : "border border-[#1F1B16]/10 bg-[#FDFBF7] text-[#5E554A] hover:text-[#1F1B16]"
-                }`}
-              >
-                {isSelected && (
-                  <motion.span
-                    layoutId="serviceCategoryPill"
-                    transition={{
-                      duration: 0.24,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                    className="absolute inset-0 rounded-lg bg-[#1F1B16]"
-                  />
-                )}
-                <span className="relative z-10">{category}</span>
-              </button>
-            );
-          })}
+        <div className="mt-8">
+          <AnimatedTabs
+            items={categories}
+            activeItem={activeCategory}
+            onChange={setActiveCategory}
+            layoutId="serviceCategoryPill"
+            ariaLabel="Фильтр услуг по категориям"
+          />
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
           {filteredServices.map((service) => (
-            <motion.article
+            <motion.div
               key={service.id}
               layout
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="group flex flex-col justify-between rounded-xl border border-[#1F1B16]/10 bg-[#FDFBF7] p-6 transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-[#1F1B16]/20 hover:shadow-[0_8px_24px_rgba(31,27,22,0.05)]"
             >
-              <div>
-                <div className="flex items-center justify-between gap-4">
-                  <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[#7B7266]">
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-1.5 rounded-full bg-[#C2410C]"
-                    />
-                    <span>{service.category}</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[13px] text-[#7B7266] tabular-nums">
-                    <Clock className="h-3.5 w-3.5" strokeWidth={1.5} />
-                    <span>{service.duration}</span>
-                  </span>
+              <SpotlightCard className="h-full p-6 hover:-translate-y-0.5">
+                <div className="flex h-full flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="inline-flex items-center gap-2 text-[12px] font-medium text-[#A1A1AA]">
+                        <span
+                          aria-hidden="true"
+                          className="h-1.5 w-1.5 rounded-full bg-[#EA580C]"
+                        />
+                        <span>{service.category}</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#18181B] px-2.5 py-1 font-mono text-[12px] text-[#A1A1AA] tabular-nums">
+                        <Clock className="h-3.5 w-3.5" strokeWidth={1.5} />
+                        <span>{service.duration}</span>
+                      </span>
+                    </div>
+
+                    <h3 className="mt-4 text-[19px] font-medium text-[#FAFAFA]">
+                      {service.title}
+                    </h3>
+
+                    <p className="mt-2 text-[14px] leading-[1.6] text-[#A1A1AA]">
+                      {service.description}
+                    </p>
+                  </div>
+
+                  <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4">
+                    <div>
+                      <span className="block text-[11px] text-[#71717A]">
+                        Стоимость работы
+                      </span>
+                      <span className="font-mono text-[18px] font-medium text-[#FAFAFA] tabular-nums">
+                        от {formatUzs(service.priceFrom)}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onSelectService(service.title)}
+                      className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.06] px-4 text-[13px] font-medium text-[#FAFAFA] transition-[background-color,color,transform] duration-150 hover:bg-[#FAFAFA] hover:text-[#09090B] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C]"
+                    >
+                      <span>Выбрать</span>
+                      <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
+                    </button>
+                  </div>
                 </div>
-
-                <h3 className="mt-3 text-[19px] font-medium text-[#1F1B16]">
-                  {service.title}
-                </h3>
-
-                <p className="mt-2 text-[14px] leading-[1.6] text-[#5E554A]">
-                  {service.description}
-                </p>
-              </div>
-
-              <div className="mt-6 flex items-center justify-between border-t border-[#1F1B16]/8 pt-4">
-                <div>
-                  <span className="block text-[12px] text-[#7B7266]">
-                    Стоимость работы
-                  </span>
-                  <span className="font-mono text-[18px] font-medium text-[#1F1B16] tabular-nums">
-                    от {formatUzs(service.priceFrom)}
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => onSelectService(service.title)}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#1F1B16]/15 bg-[#EFE9DF] px-4 text-[13px] font-medium text-[#1F1B16] transition-[background-color,transform] duration-150 hover:bg-[#E7DFD2] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C2410C]"
-                >
-                  <span>Выбрать для записи</span>
-                  <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
-                </button>
-              </div>
-            </motion.article>
+              </SpotlightCard>
+            </motion.div>
           ))}
         </div>
       </div>

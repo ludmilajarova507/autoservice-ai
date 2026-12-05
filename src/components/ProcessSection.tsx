@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Wrench } from "lucide-react";
@@ -9,6 +8,7 @@ import {
   WORKSHOP_STAGES,
   type SiteContent,
 } from "@/lib/default-content";
+import { SpotlightCard } from "./ui/SpotlightCard";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -42,17 +42,20 @@ export function ProcessSection({ content }: ProcessSectionProps) {
         });
       });
 
-      gsap.from("[data-bench-frame]", {
-        scale: 1.03,
-        duration: 0.9,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: "[data-bench-frame]",
-          start: "top 80%",
-          once: true,
-        },
-        clearProps: "transform",
-      });
+      gsap.fromTo(
+        "[data-process-rail]",
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "[data-stages-list]",
+            start: "top 70%",
+            end: "bottom 55%",
+            scrub: true,
+          },
+        }
+      );
     }, section);
 
     return () => ctx.revert();
@@ -62,49 +65,48 @@ export function ProcessSection({ content }: ProcessSectionProps) {
     <section
       id="process"
       ref={sectionRef}
-      className="border-b border-[#EFE9DE]/10 bg-[#161513] py-16 text-[#EFE9DE] md:py-24"
+      className="border-b border-white/10 bg-[#0D0D10] py-16 md:py-24"
     >
-      <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-12 px-6 md:px-10 lg:grid-cols-12">
+      <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-12 px-4 md:px-6 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <p className="font-mono text-[13px] text-[#8A847A]">
-            [02] Инженерный стандарт
-          </p>
-          <h2 className="mt-2 text-[28px] leading-[1.15] font-medium tracking-[-0.015em] text-[#EFE9DE] md:text-[36px]">
-            {content.aboutTitle}
-          </h2>
-          <p className="mt-4 text-[15px] leading-[1.6] text-[#AAA398]">
-            {content.aboutText}
-          </p>
-
-          <div
-            data-bench-frame
-            className="relative mt-8 aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#EFE9DE]/12 bg-[#1C1A18]"
-          >
-            <Image
-              src="/images/diagnostic-bench.jpg"
-              alt="Ступичный узел, тормозной диск и динамометрический ключ на верстаке цеха"
-              fill
-              sizes="(max-width: 1024px) 100vw, 40vw"
-              className="object-cover transition-transform duration-500 ease-out hover:scale-[1.02]"
-            />
-          </div>
-
-          <div className="mt-6 rounded-xl border border-[#EFE9DE]/12 bg-[#1F1D1A] p-5">
-            <div className="flex items-center gap-2 text-[13px] font-medium text-[#E06D3B]">
-              <Wrench className="h-4 w-4" strokeWidth={1.5} />
-              <span>Сезонное предложение</span>
-            </div>
-            <h3 className="mt-2 text-[17px] font-medium text-[#EFE9DE]">
-              {content.promoTitle}
-            </h3>
-            <p className="mt-1.5 text-[14px] leading-[1.55] text-[#AAA398]">
-              {content.promoText}
+          <div className="lg:sticky lg:top-24">
+            <p className="font-mono text-[12px] text-[#EA580C]">
+              [03] Инженерный процесс
             </p>
+            <h2 className="mt-2 text-[28px] leading-[1.12] font-medium tracking-[-0.02em] text-[#FAFAFA] md:text-[38px]">
+              {content.aboutTitle}
+            </h2>
+            <p className="mt-4 text-[15px] leading-[1.6] text-[#A1A1AA]">
+              {content.aboutText}
+            </p>
+
+            <SpotlightCard className="mt-8 border-[#EA580C]/25 bg-[#141211] p-6">
+              <div className="flex items-center gap-2 text-[13px] font-medium text-[#F97316]">
+                <Wrench className="h-4 w-4" strokeWidth={1.5} />
+                <span>Сезонное предложение</span>
+              </div>
+              <h3 className="mt-2.5 text-[18px] font-medium text-[#FAFAFA]">
+                {content.promoTitle}
+              </h3>
+              <p className="mt-2 text-[14px] leading-[1.6] text-[#A1A1AA]">
+                {content.promoText}
+              </p>
+            </SpotlightCard>
           </div>
         </div>
 
-        <div className="lg:col-span-7 lg:pt-8">
-          <div className="space-y-4">
+        <div className="relative lg:col-span-7">
+          <div
+            aria-hidden="true"
+            className="absolute top-4 bottom-4 left-3.5 hidden w-px bg-white/10 sm:block"
+          >
+            <div
+              data-process-rail
+              className="h-full w-full origin-top bg-[#EA580C]"
+            />
+          </div>
+
+          <div data-stages-list className="space-y-4 sm:pl-10">
             {WORKSHOP_STAGES.map((stage, index) => {
               const isActive = activeStage === index;
               return (
@@ -113,28 +115,37 @@ export function ProcessSection({ content }: ProcessSectionProps) {
                   type="button"
                   data-stage-card
                   onClick={() => setActiveStage(index)}
-                  className={`w-full rounded-xl border p-6 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C2410C] ${
+                  className={`relative w-full rounded-2xl border p-6 text-left transition-[border-color,background-color] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C] ${
                     isActive
-                      ? "border-[#C2410C]/70 bg-[#262421]"
-                      : "border-[#EFE9DE]/10 bg-[#1C1A18] hover:border-[#EFE9DE]/20"
+                      ? "border-[#EA580C]/60 bg-[#18181B]"
+                      : "border-white/10 bg-[#111113] hover:border-white/20"
                   }`}
                 >
+                  <span
+                    aria-hidden="true"
+                    className={`absolute top-7 -left-[33px] hidden h-3 w-3 rounded-full border-2 transition-colors duration-200 sm:block ${
+                      isActive
+                        ? "border-[#EA580C] bg-[#EA580C]"
+                        : "border-white/25 bg-[#0D0D10]"
+                    }`}
+                  />
+
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span
-                      className={`font-mono text-[13px] tabular-nums ${
-                        isActive ? "text-[#E06D3B]" : "text-[#8A847A]"
+                      className={`font-mono text-[12px] tabular-nums ${
+                        isActive ? "text-[#F97316]" : "text-[#71717A]"
                       }`}
                     >
                       Этап {stage.index}
                     </span>
-                    <span className="font-mono text-[13px] text-[#AAA398] tabular-nums">
+                    <span className="rounded-md border border-white/10 bg-[#09090B] px-2.5 py-1 font-mono text-[12px] text-[#A1A1AA] tabular-nums">
                       {stage.metric}
                     </span>
                   </div>
-                  <h3 className="mt-2.5 text-[19px] font-medium text-[#EFE9DE]">
+                  <h3 className="mt-3 text-[19px] font-medium text-[#FAFAFA]">
                     {stage.title}
                   </h3>
-                  <p className="mt-2 text-[14px] leading-[1.6] text-[#AAA398]">
+                  <p className="mt-2 text-[14px] leading-[1.6] text-[#A1A1AA]">
                     {stage.description}
                   </p>
                 </button>

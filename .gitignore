@@ -8,6 +8,8 @@ build/
 .pglite-data/
 .pglite-test/
 .tmp-skills/
+.tmp-video-skills/
+video/out/
 test-results/
 playwright-report/
 blob-report/

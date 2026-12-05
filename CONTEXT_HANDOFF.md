@@ -3,14 +3,21 @@
 > Этот файл обновляется после каждого крупного этапа и при приближении к лимиту контекста (200k токенов), чтобы при необходимости безопасно выполнить `/compact` без потери архитектуры и решений.
 
 ## Текущее состояние
-- **Текущий этап:** Выполнен редизайн главного сайта в стиле `21st.dev` и удалены все упоминания/ссылки на админку с `/`. Шаги 1–3 полностью выполнены.
+- **Текущий этап:** Создано фоновое видео для Hero-секции (`Remotion` + `HyperFrames` + `FFmpeg`), подключено в `HeroSection.tsx`, локально установлены видео-скиллы. Шаги 1–3 полностью завершены.
 - **Папка проекта:** `d:\Курсы ИИ разработчик\Уроки по курсу Al разработчик\autoservice-ai`
 
-## Реализовано на Шагах 1–3 + Редизайн 21st.dev
-- **Дизайн-система 21st.dev:** тёмная палитра `#09090B` / `#111113` / `#18181B`, тонкие рамки `border-white/10`, акцент `#EA580C`, высококонтрастные кнопки `#FAFAFA`.
-- **UI-примитивы (`src/components/ui/`):** `SpotlightCard.tsx` (динамическая подсветка рамки по курсору на `useMotionValue`), `GridBackdrop.tsx` (архитектурная сетка с радиальным затуханием), `AnimatedTabs.tsx` (переключатель категорий на `motion` `layoutId`).
-- **Секции главного сайта:** плавающий `Navbar` без ссылок на админку, `HeroSection` с телеметрическим фреймом цеха, `BentoHighlights` (асимметричная Bento-сетка стандартов и сметы в сумах), `ServicesSection` в узбекских сумах, `ProcessSection` со скролл-линией GSAP `ScrollTrigger`, `FaqSection` с плавным аккордеоном, `BookingSection` с маской `+998`, `Footer` без ссылок на админку и обновлённый тёмный `AiAssistantWidget` справа снизу.
-- **БД Neon PostgreSQL:** подключена через `neonctl` (`autoservice-ai`, `broad-dream-86771574`), таблицы созданы и заполнены данными в сумах (`db:seed`).
+## Локальные скиллы (`.agents/skills/`)
+- `unslop`, `design-taste-frontend` (дизайн без шаблонов)
+- `remotion-best-practices`, `hyperframes`, `remotion-to-hyperframes`, `ffmpeg` (создание и оптимизация видео)
+
+## Видео-пайплайн Hero-секции
+- Композиция Remotion: `video/src/HeroVideo.tsx`, `video/src/Root.tsx`, `video/src/index.ts`, `remotion.config.ts` (300 кадров, 30 fps, 10-сек бесшовная петля из 3 сцен цеха + координатная сетка + медная развёртка).
+- Композиция HyperFrames: `video/hyperframes/index.html` (`window.__timelines["hero-bg"]`).
+- Оптимизация FFmpeg (`video/optimize.mjs`):
+  - `public/videos/hero-bg.mp4` (`1280x720`, H.264, `faststart`, без звука, 998 KB)
+  - `public/videos/hero-bg.webm` (`1280x720`, VP9, без звука, 693 KB)
+  - `public/images/hero-poster.jpg` (81 KB)
+- Интеграция: `src/components/HeroSection.tsx` (фоновое зацикленное видео, кнопка пауза/плей `data-testid="hero-video-toggle"`, учёт `prefers-reduced-motion`).
 
 ## Следующий шаг
-- **Шаг 4:** Backend API и движок ИИ-ассистента (`gemini-3.1-flash-lite` / `groq`) с приоритетом ответов из БД админки, автосохранением новых пар Q&A в Neon, редактированием/удалением сообщений и подключением к главной странице `/`.
+- **Шаг 4:** Backend API и движок ИИ-ассистента (`gemini-3.1-flash-lite` / `groq`) с приоритетом ответов из БД, автосохранением новых пар Q&A в Neon, редактированием/удалением сообщений и подключением к главной странице `/`.

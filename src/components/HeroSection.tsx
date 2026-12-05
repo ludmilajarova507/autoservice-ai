@@ -1,9 +1,14 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { ArrowRight, MessageSquare, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  MessageSquare,
+  Pause,
+  Play,
+  ShieldCheck,
+} from "lucide-react";
 import type { SiteContent } from "@/lib/default-content";
 import { GridBackdrop } from "./ui/GridBackdrop";
 
@@ -14,15 +19,21 @@ interface HeroSectionProps {
 
 export function HeroSection({ content, onOpenAssistant }: HeroSectionProps) {
   const rootRef = useRef<HTMLElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [isPlaying, setIsPlaying] = useState(true);
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
-
+    const video = videoRef.current;
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (prefersReduced) return;
+
+    if (prefersReduced && video) {
+      video.pause();
+    }
+
+    if (!root || prefersReduced) return;
 
     const ctx = gsap.context(() => {
       gsap.from("[data-hero-item]", {
@@ -33,31 +44,62 @@ export function HeroSection({ content, onOpenAssistant }: HeroSectionProps) {
         ease: "power3.out",
         clearProps: "transform,opacity",
       });
-
-      gsap.from("[data-hero-media]", {
-        scale: 1.04,
-        duration: 1.05,
-        ease: "power3.out",
-        clearProps: "transform",
-      });
     }, root);
 
     return () => ctx.revert();
   }, []);
 
+  function togglePlayback() {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      void video.play();
+      setIsPlaying(true);
+    } else {
+      video.pause();
+      setIsPlaying(false);
+    }
+  }
+
   return (
     <section
       ref={rootRef}
       data-enter
-      className="relative overflow-hidden border-b border-white/10 bg-[#09090B] pt-10 pb-16 md:pt-16 md:pb-24"
+      className="relative overflow-hidden border-b border-white/10 bg-[#09090B] pt-14 pb-16 md:pt-20 md:pb-24"
     >
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <video
+          ref={videoRef}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster="/images/hero-poster.jpg"
+          aria-hidden="true"
+          className="h-full w-full object-cover opacity-65"
+        >
+          <source src="/videos/hero-bg.webm" type="video/webm" />
+          <source src="/videos/hero-bg.mp4" type="video/mp4" />
+        </video>
+
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#09090B]/95 via-[#09090B]/75 to-[#09090B]/35"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-[#09090B] via-transparent to-[#09090B]/55"
+        />
+      </div>
+
       <GridBackdrop />
 
-      <div className="relative z-10 mx-auto grid max-w-[1280px] grid-cols-1 items-center gap-10 px-4 md:px-6 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-6">
+      <div className="relative z-10 mx-auto max-w-[1280px] px-4 md:px-6">
+        <div className="max-w-[44rem]">
           <div
             data-hero-item
-            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-[13px] text-[#D4D4D8]"
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#111113]/80 px-3.5 py-1.5 text-[13px] text-[#E4E4E7] backdrop-blur-md"
           >
             <span
               aria-hidden="true"
@@ -68,14 +110,14 @@ export function HeroSection({ content, onOpenAssistant }: HeroSectionProps) {
 
           <h1
             data-hero-item
-            className="mt-5 text-[36px] leading-[1.06] font-medium tracking-[-0.025em] text-[#FAFAFA] md:text-[54px]"
+            className="mt-6 text-[36px] leading-[1.05] font-medium tracking-[-0.025em] text-[#FAFAFA] md:text-[58px]"
           >
             {content.heroTitle}
           </h1>
 
           <p
             data-hero-item
-            className="mt-5 max-w-[34rem] text-[16px] leading-[1.6] text-[#A1A1AA] md:text-[17px]"
+            className="mt-5 max-w-[36rem] text-[16px] leading-[1.6] text-[#D4D4D8] md:text-[18px]"
           >
             {content.heroSubtitle}
           </p>
@@ -97,7 +139,7 @@ export function HeroSection({ content, onOpenAssistant }: HeroSectionProps) {
 
             <a
               href="#services"
-              className="inline-flex h-12 items-center justify-center rounded-xl border border-white/15 bg-[#111113] px-6 text-[14px] font-medium text-[#FAFAFA] transition-[border-color,background-color,transform] duration-150 hover:border-white/25 hover:bg-[#18181B] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C]"
+              className="inline-flex h-12 items-center justify-center rounded-xl border border-white/15 bg-[#111113]/80 px-6 text-[14px] font-medium text-[#FAFAFA] backdrop-blur-md transition-[border-color,background-color,transform] duration-150 hover:border-white/30 hover:bg-[#18181B] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C]"
             >
               {content.heroSecondaryCta}
             </a>
@@ -105,9 +147,9 @@ export function HeroSection({ content, onOpenAssistant }: HeroSectionProps) {
 
           <div
             data-hero-item
-            className="mt-6 flex flex-wrap items-center gap-6 border-t border-white/10 pt-6"
+            className="mt-6 flex flex-wrap items-center gap-6"
           >
-            <div className="flex items-center gap-2 text-[13px] text-[#A1A1AA]">
+            <div className="flex items-center gap-2 text-[13px] text-[#D4D4D8]">
               <ShieldCheck
                 className="h-4 w-4 text-[#EA580C]"
                 strokeWidth={1.5}
@@ -123,54 +165,67 @@ export function HeroSection({ content, onOpenAssistant }: HeroSectionProps) {
             <button
               type="button"
               onClick={onOpenAssistant}
-              className="inline-flex items-center gap-2 text-[13px] font-medium text-[#D4D4D8] transition-colors duration-150 hover:text-[#FAFAFA] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#EA580C]"
+              className="inline-flex items-center gap-2 text-[13px] font-medium text-[#E4E4E7] transition-colors duration-150 hover:text-[#FAFAFA] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#EA580C]"
             >
               <MessageSquare
                 className="h-4 w-4 text-[#EA580C]"
                 strokeWidth={1.5}
               />
-              <span className="underline decoration-white/20 underline-offset-4">
+              <span className="underline decoration-white/25 underline-offset-4">
                 Узнать стоимость у ИИ-мастера
               </span>
             </button>
           </div>
         </div>
 
-        <div className="lg:col-span-6">
-          <div className="rounded-2xl border border-white/12 bg-[#111113] p-2 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#18181B]">
-              <Image
-                data-hero-media
-                src="/images/hero-bay.jpg"
-                alt="Ремонтный бокс техцентра Апекс Сервис с гидравлическим подъёмником"
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover transition-transform duration-500 ease-out hover:scale-[1.02]"
-              />
+        <div
+          data-hero-item
+          className="mt-12 flex flex-col justify-between gap-4 md:flex-row md:items-end"
+        >
+          <div className="grid flex-1 grid-cols-1 divide-y divide-white/10 rounded-2xl border border-white/12 bg-[#111113]/80 backdrop-blur-xl sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="px-5 py-4">
+              <div className="text-[12px] text-[#A1A1AA]">
+                Компьютерная диагностика
+              </div>
+              <div className="mt-1 font-mono text-[16px] font-medium text-[#FAFAFA] tabular-nums">
+                от 180 000 сум
+              </div>
             </div>
-
-            <div className="mt-2 grid grid-cols-3 divide-x divide-white/10 rounded-xl border border-white/8 bg-[#09090B] px-2 py-3">
-              <div className="px-3">
-                <div className="text-[11px] text-[#71717A]">Диагностика</div>
-                <div className="mt-0.5 font-mono text-[13px] font-medium text-[#FAFAFA] tabular-nums md:text-[14px]">
-                  от 180 000 сум
-                </div>
+            <div className="px-5 py-4">
+              <div className="text-[12px] text-[#A1A1AA]">
+                Мощность техцентра
               </div>
-              <div className="px-3">
-                <div className="text-[11px] text-[#71717A]">Посты приёмки</div>
-                <div className="mt-0.5 font-mono text-[13px] font-medium text-[#FAFAFA] tabular-nums md:text-[14px]">
-                  6 подъёмников
-                </div>
+              <div className="mt-1 font-mono text-[16px] font-medium text-[#FAFAFA] tabular-nums">
+                6 подъёмников · 3D стенд
               </div>
-              <div className="px-3">
-                <div className="text-[11px] text-[#71717A]">Срок гарантии</div>
-                <div className="mt-0.5 font-mono text-[13px] font-medium text-[#EA580C] tabular-nums md:text-[14px]">
-                  {content.warrantyMonths} месяцев
-                </div>
+            </div>
+            <div className="px-5 py-4">
+              <div className="text-[12px] text-[#A1A1AA]">
+                Гарантия по договору
+              </div>
+              <div className="mt-1 font-mono text-[16px] font-medium text-[#F97316] tabular-nums">
+                {content.warrantyMonths} месяцев
               </div>
             </div>
           </div>
+
+          <button
+            type="button"
+            data-testid="hero-video-toggle"
+            onClick={togglePlayback}
+            aria-label={
+              isPlaying
+                ? "Поставить фоновое видео на паузу"
+                : "Воспроизвести фоновое видео"
+            }
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center self-end rounded-xl border border-white/15 bg-[#111113]/85 text-[#E4E4E7] backdrop-blur-md transition-colors duration-150 hover:border-white/30 hover:text-[#FAFAFA]"
+          >
+            {isPlaying ? (
+              <Pause className="h-4 w-4" strokeWidth={1.5} />
+            ) : (
+              <Play className="h-4 w-4" strokeWidth={1.5} />
+            )}
+          </button>
         </div>
       </div>
     </section>

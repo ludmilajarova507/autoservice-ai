@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "node_modules/**",
     ".agents/**",
     ".tmp-skills/**",
+    ".tmp-video-skills/**",
+    "video/out/**",
     "test-results/**",
     "playwright-report/**",
     ".pglite-data/**",

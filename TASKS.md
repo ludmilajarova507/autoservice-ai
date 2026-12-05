@@ -19,10 +19,10 @@
 - [x] Проверить `lint`, `typecheck`, `build`, сделать коммит и загрузить в GitHub
 
 ## Шаг 3. База данных Neon PostgreSQL через Neon CLI + Drizzle ORM
-- [x] Установить/проверить Neon CLI (`neonctl` v9.11.4 установлен, добавлены скрипты `neon:*` и `db:*`; требуется вход в аккаунт Neon для привязки облачного `DATABASE_URL`)
+- [x] Установить/проверить Neon CLI (`neonctl` v9.11.4), авторизоваться и подключить проект `autoservice-ai` (`broad-dream-86771574`) с `DATABASE_URL` в `.env.local`
 - [x] Описать таблицы `site_settings`, `services`, `qa_entries`, `chat_messages`, `bookings` в `src/db/schema.ts`
 - [x] Реализовать клиент БД (`@neondatabase/serverless` + локальный PGlite для изолированных E2E-тестов)
-- [x] Применить схему и проверить заполнение данными в сумах (`db:seed` проверен локально; после привязки `DATABASE_URL` выполнить `db:push` + `db:seed` в облачный Neon)
+- [x] Применить схему через Drizzle CLI (`drizzle-kit push`) и загрузить данные в сумах (`db:seed`, драйвер `neon`: 17 настроек, 8 услуг, 6 Q&A)
 - [x] Проверить `lint`, `typecheck`, `build`, сделать коммит и пуш в GitHub
 
 ## Шаг 4. Backend API и ИИ-ассистент (`gemini-3.1-flash-lite` / `groq`)

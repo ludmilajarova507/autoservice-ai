@@ -37,8 +37,12 @@ const mp4Target = path.join(outDirVideos, "hero-bg.mp4");
 const webmTarget = path.join(outDirVideos, "hero-bg.webm");
 const posterTarget = path.join(outDirImages, "hero-poster.jpg");
 
-console.log(`[ffmpeg] Используется бинарник: ${path.relative(projectRoot, ffmpegPath)}`);
-console.log("[ffmpeg] Сжатие MP4 (1280x720, H.264, faststart, без звука)...");
+console.log(
+  `[ffmpeg] Используется бинарник: ${path.relative(projectRoot, ffmpegPath)}`
+);
+console.log(
+  "[ffmpeg] Сжатие MP4 (1280x720, H.264 Main, yuv420p TV range, faststart, без звука)..."
+);
 execFileSync(
   ffmpegPath,
   [
@@ -46,13 +50,19 @@ execFileSync(
     "-i",
     inputVideo,
     "-vf",
-    "scale=1280:720:flags=lanczos",
+    "scale=1280:720:flags=lanczos,format=yuv420p",
     "-c:v",
     "libx264",
+    "-profile:v",
+    "main",
+    "-level",
+    "3.1",
     "-pix_fmt",
     "yuv420p",
+    "-color_range",
+    "tv",
     "-crf",
-    "24",
+    "23",
     "-preset",
     "medium",
     "-movflags",
@@ -63,7 +73,7 @@ execFileSync(
   { stdio: "inherit" }
 );
 
-console.log("[ffmpeg] Сжатие WebM (1280x720, VP9, без звука)...");
+console.log("[ffmpeg] Сжатие WebM (1280x720, VP9, yuv420p, без звука)...");
 execFileSync(
   ffmpegPath,
   [
@@ -71,7 +81,7 @@ execFileSync(
     "-i",
     inputVideo,
     "-vf",
-    "scale=1280:720:flags=lanczos",
+    "scale=1280:720:flags=lanczos,format=yuv420p",
     "-c:v",
     "libvpx-vp9",
     "-crf",

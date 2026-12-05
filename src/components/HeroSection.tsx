@@ -29,8 +29,17 @@ export function HeroSection({ content, onOpenAssistant }: HeroSectionProps) {
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    if (prefersReduced && video) {
-      video.pause();
+    if (video) {
+      video.defaultMuted = true;
+      video.muted = true;
+      video.playsInline = true;
+
+      const playPromise = video.play();
+      if (playPromise) {
+        playPromise.catch(() => {
+          setIsPlaying(false);
+        });
+      }
     }
 
     if (!root || prefersReduced) return;
@@ -53,11 +62,10 @@ export function HeroSection({ content, onOpenAssistant }: HeroSectionProps) {
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
+      video.muted = true;
       void video.play();
-      setIsPlaying(true);
     } else {
       video.pause();
-      setIsPlaying(false);
     }
   }
 
@@ -70,26 +78,26 @@ export function HeroSection({ content, onOpenAssistant }: HeroSectionProps) {
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <video
           ref={videoRef}
+          src="/videos/hero-bg.mp4"
           autoPlay
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="auto"
           poster="/images/hero-poster.jpg"
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
           aria-hidden="true"
-          className="h-full w-full object-cover opacity-65"
-        >
-          <source src="/videos/hero-bg.webm" type="video/webm" />
-          <source src="/videos/hero-bg.mp4" type="video/mp4" />
-        </video>
+          className="h-full w-full object-cover opacity-85"
+        />
 
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#09090B]/95 via-[#09090B]/75 to-[#09090B]/35"
+          className="absolute inset-0 bg-gradient-to-r from-[#09090B]/90 via-[#09090B]/50 to-[#09090B]/15"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#09090B] via-transparent to-[#09090B]/55"
+          className="absolute inset-0 bg-gradient-to-t from-[#09090B] via-transparent to-[#09090B]/30"
         />
       </div>
 

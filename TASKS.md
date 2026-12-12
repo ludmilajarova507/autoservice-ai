@@ -26,11 +26,11 @@
 - [x] Проверить `lint`, `typecheck`, `build`, сделать коммит и пуш в GitHub
 
 ## Шаг 4. Backend API и ИИ-ассистент (`gemini-3.1-flash-lite` / `groq`)
-- [ ] Реализовать поиск по БД `qa_entries` (`src/lib/text-match.ts`) с приоритетом ответов из админки
-- [ ] Реализовать вызов `gemini-3.1-flash-lite` (`@google/genai`) и `groq` при отсутствии ответа в БД + автозапись нового вопроса и ответа в Neon
-- [ ] Реализовать API редактирования и удаления сообщений (`PATCH` / `DELETE /api/assistant/messages/[id]`)
-- [ ] Подключить главную страницу `/` и виджет ассистента к реальным API и Neon БД
-- [ ] Проверить `lint`, `typecheck`, `build`, сделать коммит и пуш в GitHub
+- [x] Реализовать поиск по БД `qa_entries` (`src/lib/text-match.ts`) с приоритетом ответов из админки
+- [x] Реализовать вызов `gemini-3.1-flash-lite` (`@google/genai`) и `groq` при отсутствии ответа в БД + автозапись нового вопроса и ответа в Neon
+- [x] Реализовать API редактирования и удаления сообщений (`PATCH` / `DELETE /api/assistant/messages/[id]`)
+- [x] Подключить главную страницу `/` и виджет ассистента к реальным API и Neon БД
+- [x] Проверить `lint`, `typecheck`, `build`, сделать коммит и пуш в GitHub
 
 ## Шаг 5. Админ-панель (`/admin`)
 - [ ] Реализовать защищённый вход (`ADMIN_PASSWORD`, HMAC cookie)

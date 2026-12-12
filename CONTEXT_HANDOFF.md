@@ -3,21 +3,18 @@
 > Этот файл обновляется после каждого крупного этапа и при приближении к лимиту контекста (200k токенов), чтобы при необходимости безопасно выполнить `/compact` без потери архитектуры и решений.
 
 ## Текущее состояние
-- **Текущий этап:** Создано фоновое видео для Hero-секции (`Remotion` + `HyperFrames` + `FFmpeg`), подключено в `HeroSection.tsx`, локально установлены видео-скиллы. Шаги 1–3 полностью завершены.
+- **Текущий этап:** Шаг 4 полностью завершён, проверен (`lint`, `typecheck`, `build`, smoke-тест всех API) и отправлен в GitHub (`https://github.com/ludmilajarova507/autoservice-ai`).
 - **Папка проекта:** `d:\Курсы ИИ разработчик\Уроки по курсу Al разработчик\autoservice-ai`
 
-## Локальные скиллы (`.agents/skills/`)
-- `unslop`, `design-taste-frontend` (дизайн без шаблонов)
-- `remotion-best-practices`, `hyperframes`, `remotion-to-hyperframes`, `ffmpeg` (создание и оптимизация видео)
-
-## Видео-пайплайн Hero-секции
-- Композиция Remotion: `video/src/HeroVideo.tsx`, `video/src/Root.tsx`, `video/src/index.ts`, `remotion.config.ts` (300 кадров, 30 fps, 10-сек бесшовная петля из 3 сцен цеха + координатная сетка + медная развёртка).
-- Композиция HyperFrames: `video/hyperframes/index.html` (`window.__timelines["hero-bg"]`).
-- Оптимизация FFmpeg (`video/optimize.mjs`):
-  - `public/videos/hero-bg.mp4` (`1280x720`, H.264, `faststart`, без звука, 998 KB)
-  - `public/videos/hero-bg.webm` (`1280x720`, VP9, без звука, 693 KB)
-  - `public/images/hero-poster.jpg` (81 KB)
-- Интеграция: `src/components/HeroSection.tsx` (фоновое зацикленное видео, кнопка пауза/плей `data-testid="hero-video-toggle"`, учёт `prefers-reduced-motion`).
+## Реализовано на Шагах 1–4
+- Визуальная часть сайта в стиле `21st.dev` на узбекских сумах (`сум`) и телефонах `+998`, без упоминаний админки на главной странице, с фоновым зацикленным видео `hero-bg.mp4` (`Remotion` + `HyperFrames` + `FFmpeg`).
+- Облачная БД **Neon PostgreSQL** подключена через `neonctl` (`autoservice-ai`, `broad-dream-86771574`), таблицы созданы и заполнены (`db:seed`).
+- **Серверный движок ИИ-ассистента (Шаг 4):**
+  - `src/lib/text-match.ts` — нормализация, фильтрация стоп-слов, стемминг и поиск лучшего совпадения в `qa_entries` (приоритет записей `admin`).
+  - `src/lib/ai-client.ts` — интеграция `gemini-3.1-flash-lite` (`@google/genai` Interactions API) и `groq` (`llama-3.3-70b-versatile`) с актуальным прайсом в сумах в системном промпте + `MOCK_AI=true` для тестов.
+  - `src/lib/content-service.ts` — чтение контента, услуг и Q&A из Neon БД.
+  - API-маршруты: `GET /api/content`, `POST /api/bookings`, `POST /api/assistant/ask` (БД → ИИ + автосохранение новой пары Q&A в Neon), `GET /api/assistant/messages`, `PATCH/DELETE /api/assistant/messages/[id]`.
+  - Главная страница `src/app/page.tsx` переведена на динамический SSR из Neon (`force-dynamic`); `BookingSection.tsx` и `AiAssistantWidget.tsx` работают с реальными API и сохранением сессии.
 
 ## Следующий шаг
-- **Шаг 4:** Backend API и движок ИИ-ассистента (`gemini-3.1-flash-lite` / `groq`) с приоритетом ответов из БД, автосохранением новых пар Q&A в Neon, редактированием/удалением сообщений и подключением к главной странице `/`.
+- **Шаг 5:** Админ-панель `/admin` (защищённый вход по паролю `ADMIN_PASSWORD`, редактирование контента сайта, услуг в сумах, базы Q&A, редактирование/удаление сообщений диалогов и управление заявками).

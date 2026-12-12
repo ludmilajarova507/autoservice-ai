@@ -1,22 +1,20 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
+  AlertCircle,
   Check,
   Database,
+  Loader2,
   MessageSquare,
   Pencil,
   Send,
+  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
-import {
-  DEFAULT_QA_ENTRIES,
-  type ChatMessageItem,
-  type QaItem,
-} from "@/lib/default-content";
-import { normalizeQuestion } from "@/lib/normalize";
+import type { ChatMessageItem, QaItem } from "@/lib/default-content";
 
 interface AiAssistantWidgetProps {
   isOpen: boolean;
@@ -24,128 +22,222 @@ interface AiAssistantWidgetProps {
   qaEntries?: QaItem[];
 }
 
-const STARTER_QUESTIONS = [
+const SESSION_STORAGE_KEY = "apex_assistant_session_id";
+
+const DEFAULT_STARTER_QUESTIONS = [
   "Сколько стоит компьютерная диагностика?",
   "Какая гарантия предоставляется на работы?",
   "Где вы находитесь?",
 ];
 
-function matchLocalQa(question: string, entries: QaItem[]): QaItem | null {
-  const norm = normalizeQuestion(question);
-  if (!norm) return null;
-
-  const exact = entries.find(
-    (item) => item.isActive && normalizeQuestion(item.question) === norm
-  );
-  if (exact) return exact;
-
-  const tokens = norm.split(" ").filter((t) => t.length >= 3);
-  if (tokens.length === 0) return null;
-
-  let best: { item: QaItem; score: number } | null = null;
-  for (const item of entries) {
-    if (!item.isActive) continue;
-    const haystack = normalizeQuestion(`${item.question} ${item.keywords}`);
-    const hits = tokens.filter((token) => haystack.includes(token)).length;
-    const score = hits / tokens.length;
-    if (score >= 0.6 && (!best || score > best.score)) {
-      best = { item, score };
+function getOrCreateSessionId(): string {
+  try {
+    const existing = window.localStorage.getItem(SESSION_STORAGE_KEY);
+    if (existing && existing.length >= 4) {
+      return existing;
     }
+    const created =
+      typeof window.crypto?.randomUUID === "function"
+        ? window.crypto.randomUUID()
+        : `sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    window.localStorage.setItem(SESSION_STORAGE_KEY, created);
+    return created;
+  } catch {
+    return `sess_${Date.now()}`;
   }
-
-  return best?.item ?? null;
 }
 
 export function AiAssistantWidget({
   isOpen,
   onToggle,
-  qaEntries = DEFAULT_QA_ENTRIES,
+  qaEntries = [],
 }: AiAssistantWidgetProps) {
-  const nextIdRef = useRef(2);
-  const [messages, setMessages] = useState<ChatMessageItem[]>([
-    {
-      id: 1,
-      sessionId: "preview",
-      role: "assistant",
-      content:
-        "Здравствуйте. Подскажу стоимость работ в сумах, сроки ремонта и условия гарантии. Сначала проверяю ответы из базы мастеров, а на новые вопросы отвечаю с помощью ИИ.",
-      source: "database",
-      qaEntryId: null,
-      createdAt: "2026-12-02T09:00:00.000Z",
-    },
-  ]);
+  const [sessionId, setSessionId] = useState<string>("");
+  const [messages, setMessages] = useState<ChatMessageItem[]>([]);
   const [inputValue, setInputValue] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const [errorText, setErrorText] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editDraft, setEditDraft] = useState("");
+  const [busyMessageId, setBusyMessageId] = useState<number | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
-  function submitQuestion(rawQuestion: string) {
-    const trimmed = rawQuestion.trim();
-    if (!trimmed) return;
+  const starterQuestions =
+    qaEntries.length > 0
+      ? qaEntries.slice(0, 3).map((item) => item.question)
+      : DEFAULT_STARTER_QUESTIONS;
 
-    const userMsgId = nextIdRef.current++;
-    const assistantMsgId = nextIdRef.current++;
-    const timestamp = new Date().toISOString();
+  useEffect(() => {
+    let cancelled = false;
 
-    const userMessage: ChatMessageItem = {
-      id: userMsgId,
-      sessionId: "preview",
-      role: "user",
-      content: trimmed,
-      source: "user",
-      qaEntryId: null,
-      createdAt: timestamp,
-    };
+    async function loadSessionHistory() {
+      const resolvedSessionId = getOrCreateSessionId();
+      if (cancelled) return;
+      setSessionId(resolvedSessionId);
 
-    const matched = matchLocalQa(trimmed, qaEntries);
-    const assistantMessage: ChatMessageItem = matched
-      ? {
-          id: assistantMsgId,
-          sessionId: "preview",
-          role: "assistant",
-          content: matched.answer,
-          source: "database",
-          qaEntryId: matched.id,
-          createdAt: timestamp,
+      try {
+        const res = await fetch(
+          `/api/assistant/messages?sessionId=${encodeURIComponent(
+            resolvedSessionId
+          )}`,
+          { cache: "no-store" }
+        );
+        if (!res.ok) return;
+        const data = (await res.json()) as { messages?: ChatMessageItem[] };
+        if (!cancelled && Array.isArray(data.messages)) {
+          setMessages(data.messages);
         }
-      : {
-          id: assistantMsgId,
-          sessionId: "preview",
-          role: "assistant",
-          content: `По вашему вопросу «${trimmed}»: в рабочей версии после подключения Gemini 3.1 Flash Lite и Neon ответ формируется с учётом прайса в сумах и автоматически сохраняется в базу знаний. Для срочной записи звоните +998 71 200-42-18.`,
-          source: "ai",
-          qaEntryId: null,
-          createdAt: timestamp,
-        };
+      } catch {
+        // Игнорируем временный сбой загрузки истории при первом рендере
+      }
+    }
 
-    setMessages((prev) => [...prev, userMessage, assistantMessage]);
+    void loadSessionHistory();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (container && isOpen) {
+      container.scrollTop = container.scrollHeight;
+    }
+  }, [messages, isOpen, isSending]);
+
+  async function submitQuestion(rawQuestion: string) {
+    const trimmed = rawQuestion.trim();
+    if (!trimmed || isSending) return;
+
+    const activeSessionId = sessionId || getOrCreateSessionId();
+    if (!sessionId) {
+      setSessionId(activeSessionId);
+    }
+
+    setErrorText(null);
+    setIsSending(true);
     setInputValue("");
+
+    try {
+      const response = await fetch("/api/assistant/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sessionId: activeSessionId,
+          question: trimmed,
+        }),
+      });
+
+      const payload = (await response.json()) as {
+        userMessage?: ChatMessageItem;
+        assistantMessage?: ChatMessageItem;
+        error?: string;
+      };
+
+      if (!response.ok) {
+        if (payload.userMessage) {
+          const userMsg = payload.userMessage;
+          setMessages((prev) => [...prev, userMsg]);
+        }
+        setErrorText(
+          payload.error || "Не удалось получить ответ. Попробуйте ещё раз."
+        );
+        return;
+      }
+
+      if (payload.userMessage && payload.assistantMessage) {
+        const userMsg = payload.userMessage;
+        const assistantMsg = payload.assistantMessage;
+        setMessages((prev) => [...prev, userMsg, assistantMsg]);
+      }
+    } catch {
+      setErrorText("Ошибка сети при обращении к ассистенту.");
+    } finally {
+      setIsSending(false);
+    }
   }
 
   function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    submitQuestion(inputValue);
+    void submitQuestion(inputValue);
   }
 
   function startEdit(message: ChatMessageItem) {
     setEditingId(message.id);
     setEditDraft(message.content);
+    setErrorText(null);
   }
 
-  function saveEdit(id: number) {
+  async function saveEdit(id: number) {
     const cleaned = editDraft.trim();
-    if (!cleaned) return;
-    setMessages((prev) =>
-      prev.map((m) => (m.id === id ? { ...m, content: cleaned } : m))
-    );
-    setEditingId(null);
-    setEditDraft("");
-  }
+    if (!cleaned || !sessionId) return;
 
-  function deleteMessage(id: number) {
-    setMessages((prev) => prev.filter((m) => m.id !== id));
-    if (editingId === id) {
+    setBusyMessageId(id);
+    setErrorText(null);
+    try {
+      const response = await fetch(`/api/assistant/messages/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sessionId,
+          content: cleaned,
+        }),
+      });
+
+      const payload = (await response.json()) as {
+        message?: ChatMessageItem;
+        error?: string;
+      };
+
+      if (!response.ok || !payload.message) {
+        setErrorText(payload.error || "Не удалось обновить сообщение.");
+        return;
+      }
+
+      const updatedMsg = payload.message;
+      setMessages((prev) =>
+        prev.map((m) => (m.id === id ? updatedMsg : m))
+      );
       setEditingId(null);
       setEditDraft("");
+    } catch {
+      setErrorText("Ошибка при сохранении сообщения.");
+    } finally {
+      setBusyMessageId(null);
+    }
+  }
+
+  async function deleteMessage(id: number) {
+    if (!sessionId) return;
+
+    setBusyMessageId(id);
+    setErrorText(null);
+    try {
+      const response = await fetch(
+        `/api/assistant/messages/${id}?sessionId=${encodeURIComponent(
+          sessionId
+        )}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      if (!response.ok) {
+        const payload = (await response.json()) as { error?: string };
+        setErrorText(payload.error || "Не удалось удалить сообщение.");
+        return;
+      }
+
+      setMessages((prev) => prev.filter((m) => m.id !== id));
+      if (editingId === id) {
+        setEditingId(null);
+        setEditDraft("");
+      }
+    } catch {
+      setErrorText("Ошибка при удалении сообщения.");
+    } finally {
+      setBusyMessageId(null);
     }
   }
 
@@ -181,26 +273,50 @@ export function AiAssistantWidget({
             </div>
 
             <div className="flex flex-wrap gap-1.5 border-b border-white/8 bg-[#09090B]/70 px-3 py-2.5">
-              {STARTER_QUESTIONS.map((q) => (
+              {starterQuestions.map((q) => (
                 <button
                   key={q}
                   type="button"
-                  onClick={() => submitQuestion(q)}
-                  className="rounded-lg border border-white/10 bg-[#18181B] px-2.5 py-1 text-left text-[12px] text-[#D4D4D8] transition-colors duration-150 hover:border-[#EA580C]/50 hover:text-[#FAFAFA]"
+                  disabled={isSending}
+                  onClick={() => void submitQuestion(q)}
+                  className="rounded-lg border border-white/10 bg-[#18181B] px-2.5 py-1 text-left text-[12px] text-[#D4D4D8] transition-colors duration-150 hover:border-[#EA580C]/50 hover:text-[#FAFAFA] disabled:opacity-50"
                 >
                   {q}
                 </button>
               ))}
             </div>
 
-            <div className="flex-1 space-y-3 overflow-y-auto p-4">
+            <div
+              ref={scrollContainerRef}
+              className="flex-1 space-y-3 overflow-y-auto p-4"
+            >
+              <div className="flex flex-col items-start">
+                <div className="max-w-[88%] rounded-xl border border-white/10 bg-[#18181B] px-3.5 py-2.5 text-[13px] leading-[1.55] text-[#E4E4E7]">
+                  <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[11px] text-[#A1A1AA]">
+                    <Database
+                      className="h-3 w-3 text-[#EA580C]"
+                      strokeWidth={1.5}
+                    />
+                    <span>База знаний</span>
+                  </div>
+                  <p>
+                    Здравствуйте. Подскажу стоимость работ в сумах, сроки
+                    ремонта и условия гарантии. Сначала проверяю ответы из
+                    базы мастеров, а на новые вопросы отвечаю с помощью ИИ и
+                    сохраняю в базу.
+                  </p>
+                </div>
+              </div>
+
               {messages.map((message) => {
                 const isUser = message.role === "user";
                 const isEditing = editingId === message.id;
+                const isBusy = busyMessageId === message.id;
 
                 return (
                   <motion.div
                     key={message.id}
+                    data-testid={`chat-message-${message.id}`}
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
@@ -217,14 +333,21 @@ export function AiAssistantWidget({
                     >
                       {!isUser && (
                         <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[11px] text-[#A1A1AA]">
-                          <Database
-                            className="h-3 w-3 text-[#EA580C]"
-                            strokeWidth={1.5}
-                          />
+                          {message.source === "database" ? (
+                            <Database
+                              className="h-3 w-3 text-[#EA580C]"
+                              strokeWidth={1.5}
+                            />
+                          ) : (
+                            <Sparkles
+                              className="h-3 w-3 text-[#F97316]"
+                              strokeWidth={1.5}
+                            />
+                          )}
                           <span>
                             {message.source === "database"
                               ? "База знаний"
-                              : "ИИ · будет сохранено в базу"}
+                              : "ИИ · сохранено в базу"}
                           </span>
                         </div>
                       )}
@@ -241,14 +364,16 @@ export function AiAssistantWidget({
                           <div className="flex items-center justify-end gap-1.5">
                             <button
                               type="button"
-                              onClick={() => saveEdit(message.id)}
-                              className="inline-flex h-7 items-center gap-1 rounded-md bg-[#EA580C] px-2.5 text-[12px] font-medium text-white"
+                              disabled={isBusy}
+                              onClick={() => void saveEdit(message.id)}
+                              className="inline-flex h-7 items-center gap-1 rounded-md bg-[#EA580C] px-2.5 text-[12px] font-medium text-white disabled:opacity-60"
                             >
                               <Check className="h-3 w-3" strokeWidth={1.5} />
                               <span>Сохранить</span>
                             </button>
                             <button
                               type="button"
+                              disabled={isBusy}
                               onClick={() => setEditingId(null)}
                               className="inline-flex h-7 items-center rounded-md border border-white/15 bg-[#18181B] px-2 text-[12px] text-[#D4D4D8]"
                             >
@@ -265,20 +390,22 @@ export function AiAssistantWidget({
                       <div className="mt-1 flex items-center gap-2.5 px-1">
                         <button
                           type="button"
+                          disabled={isBusy}
                           data-testid="edit-message-btn"
                           onClick={() => startEdit(message)}
                           aria-label="Редактировать сообщение"
-                          className="inline-flex items-center gap-1 text-[11px] text-[#71717A] transition-colors duration-150 hover:text-[#FAFAFA]"
+                          className="inline-flex items-center gap-1 text-[11px] text-[#71717A] transition-colors duration-150 hover:text-[#FAFAFA] disabled:opacity-50"
                         >
                           <Pencil className="h-3 w-3" strokeWidth={1.5} />
                           <span>Изменить</span>
                         </button>
                         <button
                           type="button"
+                          disabled={isBusy}
                           data-testid="delete-message-btn"
-                          onClick={() => deleteMessage(message.id)}
+                          onClick={() => void deleteMessage(message.id)}
                           aria-label="Удалить сообщение"
-                          className="inline-flex items-center gap-1 text-[11px] text-[#71717A] transition-colors duration-150 hover:text-[#F87171]"
+                          className="inline-flex items-center gap-1 text-[11px] text-[#71717A] transition-colors duration-150 hover:text-[#F87171] disabled:opacity-50"
                         >
                           <Trash2 className="h-3 w-3" strokeWidth={1.5} />
                           <span>Удалить</span>
@@ -288,6 +415,29 @@ export function AiAssistantWidget({
                   </motion.div>
                 );
               })}
+
+              {isSending && (
+                <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#18181B] px-3.5 py-2.5 text-[12px] text-[#A1A1AA]">
+                  <Loader2
+                    className="h-3.5 w-3.5 animate-spin text-[#EA580C]"
+                    strokeWidth={1.5}
+                  />
+                  <span>Проверяю базу знаний и подбираю ответ...</span>
+                </div>
+              )}
+
+              {errorText && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-xl border border-[#DC2626]/35 bg-[#DC2626]/10 px-3 py-2.5 text-[12px] text-[#FCA5A5]"
+                >
+                  <AlertCircle
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                    strokeWidth={1.5}
+                  />
+                  <span>{errorText}</span>
+                </div>
+              )}
             </div>
 
             <form
@@ -298,16 +448,18 @@ export function AiAssistantWidget({
                 data-testid="assistant-input"
                 type="text"
                 value={inputValue}
+                disabled={isSending}
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder="Задайте вопрос по ремонту или ценам"
                 aria-label="Вопрос ассистенту"
-                className="h-10 flex-1 rounded-lg border border-white/12 bg-[#09090B] px-3 text-[13px] text-[#FAFAFA] placeholder:text-[#71717A] focus:border-[#EA580C] focus:outline-none"
+                className="h-10 flex-1 rounded-lg border border-white/12 bg-[#09090B] px-3 text-[13px] text-[#FAFAFA] placeholder:text-[#71717A] focus:border-[#EA580C] focus:outline-none disabled:opacity-60"
               />
               <button
                 data-testid="assistant-send"
                 type="submit"
+                disabled={isSending}
                 aria-label="Отправить вопрос"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EA580C] text-white transition-[background-color,transform] duration-150 hover:bg-[#C2410C] active:scale-[0.98]"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EA580C] text-white transition-[background-color,transform] duration-150 hover:bg-[#C2410C] active:scale-[0.98] disabled:opacity-60"
               >
                 <Send className="h-4 w-4" strokeWidth={1.5} />
               </button>

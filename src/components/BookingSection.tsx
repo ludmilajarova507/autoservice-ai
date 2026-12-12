@@ -1,7 +1,14 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { CalendarCheck, CheckCircle2, Clock, MapPin, Phone } from "lucide-react";
+import {
+  AlertCircle,
+  CalendarCheck,
+  CheckCircle2,
+  Clock,
+  MapPin,
+  Phone,
+} from "lucide-react";
 import {
   formatUzPhone,
   isValidUzPhone,
@@ -36,7 +43,10 @@ export function BookingSection({
   const [preferredDate, setPreferredDate] = useState("");
   const [comment, setComment] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submittedSummary, setSubmittedSummary] = useState<{
+    id: number;
     name: string;
     phone: string;
     service: string;
@@ -49,8 +59,9 @@ export function BookingSection({
     }
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setSubmitError(null);
 
     const nextErrors: FormErrors = {};
     if (customerName.trim().length < 2) {
@@ -76,16 +87,51 @@ export function BookingSection({
       selectedService || services[0]?.title || "Диагностика автомобиля";
 
     setErrors({});
-    setSubmittedSummary({
-      name: customerName.trim(),
-      phone,
-      service: chosenService,
-    });
-    setCustomerName("");
-    setPhone("+998 ");
-    setCarModel("");
-    setPreferredDate("");
-    setComment("");
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerName: customerName.trim(),
+          phone,
+          carModel: carModel.trim(),
+          serviceTitle: chosenService,
+          preferredDate,
+          comment: comment.trim(),
+          source: "web",
+        }),
+      });
+
+      const payload = (await response.json()) as {
+        error?: string;
+        booking?: { id: number; customerName: string; phone: string; serviceTitle: string };
+      };
+
+      if (!response.ok || !payload.booking) {
+        setSubmitError(
+          payload.error || "Не удалось отправить заявку. Попробуйте ещё раз."
+        );
+        return;
+      }
+
+      setSubmittedSummary({
+        id: payload.booking.id,
+        name: payload.booking.customerName,
+        phone: payload.booking.phone,
+        service: payload.booking.serviceTitle,
+      });
+      setCustomerName("");
+      setPhone("+998 ");
+      setCarModel("");
+      setPreferredDate("");
+      setComment("");
+    } catch {
+      setSubmitError("Ошибка соединения с сервером. Повторите попытку.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -108,6 +154,19 @@ export function BookingSection({
 
           <SpotlightCard className="mt-8 p-6 md:p-8">
             <form onSubmit={handleSubmit} noValidate>
+              {submitError && (
+                <div
+                  role="alert"
+                  className="mb-6 flex items-start gap-3 rounded-xl border border-[#DC2626]/40 bg-[#DC2626]/10 p-4 text-[14px] text-[#FCA5A5]"
+                >
+                  <AlertCircle
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    strokeWidth={1.5}
+                  />
+                  <span>{submitError}</span>
+                </div>
+              )}
+
               {submittedSummary && (
                 <div
                   role="status"
@@ -119,7 +178,8 @@ export function BookingSection({
                   />
                   <div>
                     <div className="font-medium">
-                      Заявка принята, {submittedSummary.name}
+                      Заявка #{submittedSummary.id} принята,{" "}
+                      {submittedSummary.name}
                     </div>
                     <p className="mt-1 text-[#A1A1AA]">
                       Услуга: {submittedSummary.service}. Перезвоним на{" "}
@@ -289,10 +349,15 @@ export function BookingSection({
 
               <button
                 type="submit"
-                className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#EA580C] px-6 text-[14px] font-medium text-white transition-[background-color,transform] duration-150 hover:bg-[#C2410C] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C] sm:w-auto"
+                disabled={isSubmitting}
+                className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#EA580C] px-6 text-[14px] font-medium text-white transition-[background-color,transform,opacity] duration-150 hover:bg-[#C2410C] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C] sm:w-auto"
               >
                 <CalendarCheck className="h-4 w-4" strokeWidth={1.5} />
-                <span>Отправить заявку на запись</span>
+                <span>
+                  {isSubmitting
+                    ? "Отправка заявки..."
+                    : "Отправить заявку на запись"}
+                </span>
               </button>
             </form>
           </SpotlightCard>

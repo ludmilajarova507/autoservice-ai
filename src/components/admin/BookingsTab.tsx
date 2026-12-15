@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Trash2 } from "lucide-react";
+import { Send, Trash2 } from "lucide-react";
 import type { BookingItem, BookingStatus } from "@/lib/admin-types";
 
 interface BookingsTabProps {
   bookings: BookingItem[];
+  telegramConfigured: boolean;
   onChange: (nextBookings: BookingItem[]) => void;
   onNotify: (type: "success" | "error", message: string) => void;
 }
@@ -30,6 +31,7 @@ function formatDateTime(iso: string): string {
 
 export function BookingsTab({
   bookings,
+  telegramConfigured,
   onChange,
   onNotify,
 }: BookingsTabProps) {
@@ -67,6 +69,32 @@ export function BookingsTab({
     }
   }
 
+  async function handleResendTelegram(id: number) {
+    setBusyId(id);
+    try {
+      const response = await fetch(`/api/admin/bookings/${id}/resend`, {
+        method: "POST",
+      });
+      const data = (await response.json()) as {
+        booking?: BookingItem;
+        error?: string;
+      };
+      if (!response.ok || !data.booking) {
+        onNotify(
+          "error",
+          data.error || "Не удалось отправить заявку в Telegram-бот."
+        );
+        return;
+      }
+      onChange(bookings.map((b) => (b.id === id ? data.booking! : b)));
+      onNotify("success", "Заявка отправлена в Telegram-бот.");
+    } catch {
+      onNotify("error", "Ошибка сети при отправке в Telegram.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function handleDelete(id: number) {
     setBusyId(id);
     try {
@@ -90,10 +118,24 @@ export function BookingsTab({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[13px] text-[#A1A1AA]">
-          Заявки с сайта и Telegram Mini App сохраняются в базе данных и
-          маркируются статусом отправки в бот.
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <span
+            data-testid="admin-telegram-status"
+            className={`inline-flex items-center gap-2 rounded-md border px-2.5 py-1 text-[12px] font-medium ${
+              telegramConfigured
+                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                : "border-amber-500/30 bg-amber-500/10 text-amber-200"
+            }`}
+          >
+            {telegramConfigured
+              ? "Telegram-бот подключён"
+              : "Telegram-бот ожидает токен и Chat ID в .env.local"}
+          </span>
+          <p className="text-[13px] text-[#A1A1AA]">
+            Заявки с сайта и Telegram Mini App дублируются в бота.
+          </p>
+        </div>
+
         <div className="inline-flex rounded-lg border border-white/10 bg-[#111113] p-1">
           {(
             [
@@ -150,8 +192,13 @@ export function BookingsTab({
                       >
                         {booking.telegramSent
                           ? "Отправлено в бот"
-                          : "Ожидает отправки в бот"}
+                          : "Не отправлено в бот"}
                       </span>
+                      {booking.telegramUserId && (
+                        <span className="rounded-md border border-white/10 bg-[#18181B] px-2 py-0.5 font-mono text-[11px] text-[#A1A1AA] tabular-nums">
+                          TG ID: {booking.telegramUserId}
+                        </span>
+                      )}
                       <span className="font-mono text-[11px] text-[#71717A] tabular-nums">
                         {formatDateTime(booking.createdAt)}
                       </span>
@@ -182,7 +229,19 @@ export function BookingsTab({
                     )}
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-2">
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    {!booking.telegramSent && (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        data-testid={`admin-booking-resend-${booking.id}`}
+                        onClick={() => void handleResendTelegram(booking.id)}
+                        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#18181B] px-3 text-[12px] font-medium text-[#FAFAFA] transition-colors hover:border-[#EA580C]/60"
+                      >
+                        <Send className="h-3.5 w-3.5" strokeWidth={1.5} />
+                        <span>В бот</span>
+                      </button>
+                    )}
                     <select
                       aria-label="Статус заявки"
                       disabled={isBusy}

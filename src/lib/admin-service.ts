@@ -25,6 +25,7 @@ import {
   type ServiceItem,
   type SiteContent,
 } from "./default-content";
+import { isTelegramBotConfigured } from "./telegram";
 
 export function mapServiceRow(row: ServiceRow): ServiceItem {
   return {
@@ -151,5 +152,6 @@ export async function getAdminOverviewData(): Promise<AdminOverviewData> {
       newBookings: mappedBookings.filter((b) => b.status === "new").length,
       totalBookings: mappedBookings.length,
     },
+    telegramConfigured: isTelegramBotConfigured(),
   };
 }

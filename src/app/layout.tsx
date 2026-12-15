@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import "@fontsource/cormorant-garamond/400.css";
 import "@fontsource/cormorant-garamond/500.css";
 import "@fontsource/cormorant-garamond/600.css";
@@ -16,6 +17,13 @@ export const metadata: Metadata = {
     "Автотехцентр полного цикла в Ташкенте: компьютерная диагностика, ТО, ремонт ДВС и ходовой с гарантией до 24 месяцев и ценами в сумах.",
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#111B13",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -28,6 +36,10 @@ export default function RootLayout({
         <meta name="site-kind" content="other" />
       </head>
       <body className="bg-[#111B13] font-sans text-[#F7FCF6] antialiased selection:bg-[#3E1012] selection:text-[#F7FCF6]">
+        <Script
+          src="https://telegram.org/js/telegram-web-app.js"
+          strategy="afterInteractive"
+        />
         {children}
       </body>
     </html>

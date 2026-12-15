@@ -3,7 +3,7 @@
 > Этот файл обновляется после каждого крупного этапа и при приближении к лимиту контекста (200k токенов), чтобы при необходимости безопасно выполнить `/compact` без потери архитектуры и решений.
 
 ## Текущее состояние
-- **Текущий этап:** Шаг 5 (Админ-панель `/admin`) и обновление дизайн-системы главной страницы (`/`) по референсу **Bellamoore Classic GT** (Heritage Automotive Editorial) завершены, проверены (`lint`, `typecheck`, `build`, HTML/CSS-проверка) и отправлены в GitHub (`https://github.com/ludmilajarova507/autoservice-ai`).
+- **Текущий этап:** Шаг 6 (Telegram Mini App и единый Telegram-бот) завершён, проверен (`lint`, `typecheck`, `build`, smoke-тест HMAC/webhook/delivery) и отправлен в GitHub (`https://github.com/ludmilajarova507/autoservice-ai`).
 - **Папка проекта:** `d:\Курсы ИИ разработчик\Уроки по курсу Al разработчик\autoservice-ai`
 
 ## Реализовано на Шагах 1–5
@@ -20,5 +20,10 @@
   - Защищённые API-маршруты в `src/app/api/admin/`: `auth/{login,logout,me}`, `overview`, `content`, `services(/[id])`, `qa(/[id])`, `messages(/[id])`, `bookings(/[id])`.
   - Интерфейс в `src/app/admin/page.tsx` и `src/components/admin/` (вход по паролю, KPI-карточки и 5 вкладок: контент сайта, услуги в сумах, база Q&A с пометкой записей ИИ, редактирование/удаление любых сообщений чата, управление статусами заявок и индикатором отправки в Telegram).
 
+- **Telegram Mini App и единый бот (Шаг 6):**
+  - `src/lib/telegram.ts` — HMAC-SHA256 валидация `initData` (`WebAppData`), форматирование заявок для Telegram, отправка заявок и меню Mini App через Bot API (`MOCK_TELEGRAM=true` для тестов).
+  - `src/lib/telegram-webapp.ts`, `src/app/layout.tsx`, `src/app/globals.css` — скрипт `telegram-web-app.js`, `viewport-fit=cover`, safe-area отступы, адаптация `AutoServiceShell`, `BookingSection` и `AiAssistantWidget`.
+  - API: `POST /api/telegram/validate`, `POST /api/telegram/webhook`, автоотправка в `POST /api/bookings` и повторная отправка `POST /api/admin/bookings/[id]/resend` с индикатором в `BookingsTab.tsx`.
+
 ## Следующий шаг
-- **Шаг 6:** Подготовка Telegram Mini App (Telegram WebApp SDK, safe-area, проверка `initData`) и единый Telegram-бот (отправка заявок с сайта и Mini App в админку и в бота, webhook с кнопкой Mini App, подробная инструкция по `@BotFather`).
+- **Шаг 7:** Конфигурация `playwright.config.ts`, полный набор E2E-тестов (`tests/autoservice.spec.ts`), прогон Playwright, финальные `lint`, `typecheck`, `build` и релиз в GitHub.

@@ -242,7 +242,7 @@ export function AiAssistantWidget({
   }
 
   return (
-    <div className="fixed right-4 bottom-4 z-50 md:right-6 md:bottom-6">
+    <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 md:right-6 md:bottom-[max(1.5rem,env(safe-area-inset-bottom))]">
       <AnimatePresence>
         {isOpen && (
           <motion.section

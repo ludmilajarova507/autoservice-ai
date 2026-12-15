@@ -16,12 +16,17 @@ import {
   type ServiceItem,
   type SiteContent,
 } from "@/lib/default-content";
+import type { TelegramClientUser } from "@/lib/telegram-webapp";
 
 interface BookingSectionProps {
   content: SiteContent;
   services: ServiceItem[];
   selectedService: string;
   onChangeService: (serviceTitle: string) => void;
+  isTelegram?: boolean;
+  telegramUser?: TelegramClientUser | null;
+  telegramInitData?: string;
+  onTelegramSuccess?: () => void;
 }
 
 interface FormErrors {
@@ -42,8 +47,13 @@ export function BookingSection({
   services,
   selectedService,
   onChangeService,
+  isTelegram = false,
+  telegramUser = null,
+  telegramInitData = "",
+  onTelegramSuccess,
 }: BookingSectionProps) {
   const [customerName, setCustomerName] = useState("");
+  const [nameTouched, setNameTouched] = useState(false);
   const [phone, setPhone] = useState("+998 ");
   const [carModel, setCarModel] = useState("");
   const [preferredDate, setPreferredDate] = useState("");
@@ -56,7 +66,14 @@ export function BookingSection({
     name: string;
     phone: string;
     service: string;
+    telegramSent: boolean;
   } | null>(null);
+
+  const effectiveCustomerName =
+    customerName ||
+    (!nameTouched && isTelegram && telegramUser?.fullName
+      ? telegramUser.fullName
+      : "");
 
   function handlePhoneChange(nextValue: string) {
     setPhone(formatUzPhone(nextValue));
@@ -70,7 +87,7 @@ export function BookingSection({
     setSubmitError(null);
 
     const nextErrors: FormErrors = {};
-    if (customerName.trim().length < 2) {
+    if (effectiveCustomerName.trim().length < 2) {
       nextErrors.customerName = "Укажите ваше имя (минимум 2 символа)";
     }
     if (!isValidUzPhone(phone)) {
@@ -100,13 +117,15 @@ export function BookingSection({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          customerName: customerName.trim(),
+          customerName: effectiveCustomerName.trim(),
           phone,
           carModel: carModel.trim(),
           serviceTitle: chosenService,
           preferredDate,
           comment: comment.trim(),
-          source: "web",
+          source: isTelegram ? "telegram" : "web",
+          telegramUserId: telegramUser ? String(telegramUser.id) : "",
+          telegramInitData,
         }),
       });
 
@@ -117,6 +136,7 @@ export function BookingSection({
           customerName: string;
           phone: string;
           serviceTitle: string;
+          telegramSent?: boolean;
         };
       };
 
@@ -127,13 +147,16 @@ export function BookingSection({
         return;
       }
 
+      onTelegramSuccess?.();
       setSubmittedSummary({
         id: payload.booking.id,
         name: payload.booking.customerName,
         phone: payload.booking.phone,
         service: payload.booking.serviceTitle,
+        telegramSent: Boolean(payload.booking.telegramSent),
       });
       setCustomerName("");
+      setNameTouched(false);
       setPhone("+998 ");
       setCarModel("");
       setPreferredDate("");
@@ -268,6 +291,8 @@ export function BookingSection({
                         {submittedSummary.phone}
                       </span>{" "}
                       в течение 15 минут в рабочее время.
+                      {submittedSummary.telegramSent &&
+                        " Уведомление передано в Telegram-бот техцентра."}
                     </p>
                   </div>
                 </div>
@@ -282,8 +307,9 @@ export function BookingSection({
                     id="booking-name"
                     name="customerName"
                     type="text"
-                    value={customerName}
+                    value={effectiveCustomerName}
                     onChange={(e) => {
+                      setNameTouched(true);
                       setCustomerName(e.target.value);
                       if (errors.customerName) {
                         setErrors((prev) => ({

@@ -38,4 +38,5 @@ export interface AdminOverviewData {
   messages: ChatMessageItem[];
   bookings: BookingItem[];
   stats: AdminStats;
+  telegramConfigured: boolean;
 }

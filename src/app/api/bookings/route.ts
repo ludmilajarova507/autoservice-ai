@@ -1,7 +1,9 @@
+import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { bookings, ensureDatabaseReady } from "@/db";
 import { formatUzPhone, isValidUzPhone } from "@/lib/default-content";
+import { sendBookingToTelegram, verifyTelegramInitData } from "@/lib/telegram";
 
 const createBookingSchema = z.object({
   customerName: z
@@ -30,6 +32,7 @@ const createBookingSchema = z.object({
   comment: z.string().trim().max(1000).optional().default(""),
   source: z.enum(["web", "telegram"]).optional().default("web"),
   telegramUserId: z.string().trim().max(80).optional().default(""),
+  telegramInitData: z.string().max(4096).optional().default(""),
 });
 
 export async function POST(request: Request) {
@@ -48,6 +51,17 @@ export async function POST(request: Request) {
     const db = await ensureDatabaseReady();
     const normalizedPhone = formatUzPhone(parsed.data.phone);
 
+    let resolvedSource: "web" | "telegram" = parsed.data.source;
+    let resolvedTelegramUserId = parsed.data.telegramUserId;
+
+    if (parsed.data.telegramInitData.trim()) {
+      const verified = verifyTelegramInitData(parsed.data.telegramInitData);
+      if (verified.valid && verified.user) {
+        resolvedSource = "telegram";
+        resolvedTelegramUserId = String(verified.user.id);
+      }
+    }
+
     const [created] = await db
       .insert(bookings)
       .values({
@@ -57,19 +71,34 @@ export async function POST(request: Request) {
         serviceTitle: parsed.data.serviceTitle,
         preferredDate: parsed.data.preferredDate,
         comment: parsed.data.comment,
-        source: parsed.data.source,
-        telegramUserId: parsed.data.telegramUserId,
+        source: resolvedSource,
+        telegramUserId: resolvedTelegramUserId,
         telegramSent: false,
         status: "new",
       })
       .returning();
 
+    const delivery = await sendBookingToTelegram(created);
+    let finalRow = created;
+
+    if (delivery.ok) {
+      const [updated] = await db
+        .update(bookings)
+        .set({ telegramSent: true })
+        .where(eq(bookings.id, created.id))
+        .returning();
+      if (updated) {
+        finalRow = updated;
+      }
+    }
+
     return NextResponse.json(
       {
         booking: {
-          ...created,
-          createdAt: created.createdAt.toISOString(),
+          ...finalRow,
+          createdAt: finalRow.createdAt.toISOString(),
         },
+        telegramDelivery: delivery,
       },
       { status: 201 }
     );

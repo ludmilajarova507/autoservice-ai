@@ -409,6 +409,7 @@ export function AdminDashboard({
           {activeTab === "bookings" && (
             <BookingsTab
               bookings={data.bookings}
+              telegramConfigured={data.telegramConfigured}
               onChange={updateBookings}
               onNotify={notify}
             />

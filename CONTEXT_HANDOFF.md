@@ -1,29 +1,21 @@
 # CONTEXT_HANDOFF — Журнал контекста проекта `autoservice-ai`
 
-> Этот файл обновляется после каждого крупного этапа и при приближении к лимиту контекста (200k токенов), чтобы при необходимости безопасно выполнить `/compact` без потери архитектуры и решений.
+> Все 7 этапов из `TASKS.md` завершены и проверены.
 
-## Текущее состояние
-- **Текущий этап:** Шаг 6 (Telegram Mini App и единый Telegram-бот) завершён, проверен (`lint`, `typecheck`, `build`, smoke-тест HMAC/webhook/delivery) и отправлен в GitHub (`https://github.com/ludmilajarova507/autoservice-ai`).
+## Итоговое состояние проекта
+- **Статус:** Шаги 1–7 полностью выполнены, протестированы (`lint`, `typecheck`, `build`, Playwright E2E `5 passed`) и отправлены в GitHub (`https://github.com/ludmilajarova507/autoservice-ai`).
 - **Папка проекта:** `d:\Курсы ИИ разработчик\Уроки по курсу Al разработчик\autoservice-ai`
 
-## Реализовано на Шагах 1–5
-- **Дизайн-система (`DESIGN_SYSTEM.md`):** палитра `#111B13` / `#141E16` (British Racing Green), `#EEE7DD` / `#EDE6DC` (тёплый пергамент), `#3E1012` (бордо), `#877E6F` (античная латунь), шрифты `Cormorant Garamond` + `Montserrat` + `JetBrains Mono` (`@fontsource/*`), строгие закругления `0px–4px`, без упоминаний админки на главной странице, с фоновым зацикленным видео `hero-bg.mp4`.
-- Облачная БД **Neon PostgreSQL** подключена через `neonctl` (`autoservice-ai`, `broad-dream-86771574`), таблицы созданы и заполнены (`db:seed`).
-- **Серверный движок ИИ-ассистента (Шаг 4):**
-  - `src/lib/text-match.ts` — нормализация, фильтрация стоп-слов, стемминг и поиск лучшего совпадения в `qa_entries` (приоритет записей `admin`).
-  - `src/lib/ai-client.ts` — интеграция `gemini-3.1-flash-lite` (`@google/genai` Interactions API) и `groq` (`llama-3.3-70b-versatile`) с актуальным прайсом в сумах в системном промпте + `MOCK_AI=true` для тестов.
-  - `src/lib/content-service.ts` — чтение контента, услуг и Q&A из Neon БД.
-  - API-маршруты: `GET /api/content`, `POST /api/bookings`, `POST /api/assistant/ask` (БД → ИИ + автосохранение новой пары Q&A в Neon), `GET /api/assistant/messages` (публичный виджет ассистента работает только на чтение/диалог; редактирование и удаление сообщений доступны исключительно в админ-панели `/admin`).
-- **Админ-панель `/admin` (Шаг 5):**
-  - `src/lib/auth.ts` — подписанная HMAC-SHA256 `httpOnly` cookie (`apex_admin_session`), проверка пароля `ADMIN_PASSWORD` через `timingSafeEqual`, `requireAdmin()`.
-  - `src/lib/admin-service.ts`, `src/lib/admin-types.ts` — серверная загрузка сводки, контента, услуг, базы Q&A, сообщений и заявок.
-  - Защищённые API-маршруты в `src/app/api/admin/`: `auth/{login,logout,me}`, `overview`, `content`, `services(/[id])`, `qa(/[id])`, `messages(/[id])`, `bookings(/[id])`.
-  - Интерфейс в `src/app/admin/page.tsx` и `src/components/admin/` (вход по паролю, KPI-карточки и 5 вкладок: контент сайта, услуги в сумах, база Q&A с пометкой записей ИИ, редактирование/удаление любых сообщений чата, управление статусами заявок и индикатором отправки в Telegram).
-
-- **Telegram Mini App и единый бот (Шаг 6):**
-  - `src/lib/telegram.ts` — HMAC-SHA256 валидация `initData` (`WebAppData`), форматирование заявок для Telegram, отправка заявок и меню Mini App через Bot API (`MOCK_TELEGRAM=true` для тестов).
-  - `src/lib/telegram-webapp.ts`, `src/app/layout.tsx`, `src/app/globals.css` — скрипт `telegram-web-app.js`, `viewport-fit=cover`, safe-area отступы, адаптация `AutoServiceShell`, `BookingSection` и `AiAssistantWidget`.
-  - API: `POST /api/telegram/validate`, `POST /api/telegram/webhook`, автоотправка в `POST /api/bookings` и повторная отправка `POST /api/admin/bookings/[id]/resend` с индикатором в `BookingsTab.tsx`.
-
-## Следующий шаг
-- **Шаг 7:** Конфигурация `playwright.config.ts`, полный набор E2E-тестов (`tests/autoservice.spec.ts`), прогон Playwright, финальные `lint`, `typecheck`, `build` и релиз в GitHub.
+## Ключевые компоненты и решения
+- **Дизайн-система (`DESIGN_SYSTEM.md`):** Heritage Automotive Editorial (`#111B13` / `#141E16` British Racing Green, `#EEE7DD` / `#EDE6DC` тёплый пергамент, `#3E1012` бордо, `#877E6F` латунь), локальные кириллические шрифты `Cormorant Garamond` + `Montserrat` + `JetBrains Mono`, фоновое зацикленное видео `hero-bg.mp4` (`Remotion` + `HyperFrames` + `FFmpeg`), все цены в узбекских сумах (`сум`), номера в формате `+998`, полное отсутствие ссылок и упоминаний `/admin` на главной странице `/`.
+- **База данных (Neon PostgreSQL + Drizzle ORM + PGlite):** настроена через `neonctl` (`autoservice-ai`, `broad-dream-86771574`), таблицы `site_settings`, `services`, `qa_entries`, `chat_messages`, `bookings`, автоматический изолированный fallback на `@electric-sql/pglite` для тестовых запусков.
+- **ИИ-ассистент (`gemini-3.1-flash-lite` / `groq`):**
+  - `src/lib/text-match.ts` + `src/lib/ai-client.ts` + `/api/assistant/ask` — поиск ответа сначала в админской БД `qa_entries`, при отсутствии — обращение к LLM и автосохранение пары «вопрос + ответ» в БД.
+  - Публичный виджет `AiAssistantWidget.tsx` работает в режиме чтения и диалога (без редактирования и удаления со стороны пользователя).
+- **Админ-панель (`/admin`):**
+  - Защищённый вход по `ADMIN_PASSWORD` + HMAC-SHA256 `httpOnly` cookie (`src/lib/auth.ts`).
+  - Управление всеми 17 полями контента сайта, услугами в сумах, базой знаний Q&A (включая автосохранённые ответы ИИ), редактированием и удалением любых сообщений диалогов и заявками со статусом отправки в Telegram.
+- **Telegram Mini App и единый бот:**
+  - `src/lib/telegram.ts`, `src/lib/telegram-webapp.ts`, `/api/telegram/validate`, `/api/telegram/webhook`, автодоставка заявок с сайта и Mini App в Telegram-бот + ручная доотправка из админки.
+- **E2E-тесты Playwright (`playwright.config.ts`, `tests/autoservice.spec.ts`):**
+  - Покрыты главная страница и видео, форма `+998`, цикл «БД → ИИ → БД» в ассистенте, полный CRUD в `/admin`, Telegram Mini App + webhook (`5 passed`).

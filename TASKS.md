@@ -47,7 +47,7 @@
 - [x] Проверить `lint`, `typecheck`, `build`, сделать коммит и пуш в GitHub
 
 ## Шаг 7. E2E-тесты Playwright, линтеры и финальный релиз
-- [ ] Настроить `playwright.config.ts` и написать полный набор E2E-тестов (`tests/autoservice.spec.ts`)
-- [ ] Прогнать E2E-тесты Playwright (UI, анимации, БД-ответ, ИИ-фоллбэк с записью в БД, редактирование/удаление сообщений, админка, обратная связь и бот-webhook mock)
-- [ ] Провести финальный прогон `lint`, `typecheck`, `build`
-- [ ] Обновить `TASKS.md` и `CONTEXT_HANDOFF.md`, выполнить финальный коммит и пуш в GitHub
+- [x] Настроить `playwright.config.ts` и написать полный набор E2E-тестов (`tests/autoservice.spec.ts`)
+- [x] Прогнать E2E-тесты Playwright (UI, анимации, БД-ответ, ИИ-фоллбэк с записью в БД, редактирование/удаление сообщений в админке, обратная связь и бот-webhook mock)
+- [x] Провести финальный прогон `lint`, `typecheck`, `build`
+- [x] Обновить `TASKS.md` и `CONTEXT_HANDOFF.md`, выполнить финальный коммит и пуш в GitHub

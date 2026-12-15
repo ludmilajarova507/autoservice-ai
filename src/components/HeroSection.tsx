@@ -14,9 +14,14 @@ import type { SiteContent } from "@/lib/default-content";
 interface HeroSectionProps {
   content: SiteContent;
   onOpenAssistant: () => void;
+  isTelegram?: boolean;
 }
 
-export function HeroSection({ content, onOpenAssistant }: HeroSectionProps) {
+export function HeroSection({
+  content,
+  onOpenAssistant,
+  isTelegram = false,
+}: HeroSectionProps) {
   const rootRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -72,7 +77,11 @@ export function HeroSection({ content, onOpenAssistant }: HeroSectionProps) {
     <section
       ref={rootRef}
       data-enter
-      className="relative overflow-hidden border-b border-[#F7FCF6]/12 bg-[#111B13] pt-16 pb-16 md:pt-24 md:pb-24"
+      className={`relative overflow-hidden border-b border-[#F7FCF6]/12 bg-[#111B13] ${
+        isTelegram
+          ? "pt-6 pb-10 sm:pt-14 sm:pb-16"
+          : "pt-10 pb-12 sm:pt-16 sm:pb-16 md:pt-24 md:pb-24"
+      }`}
     >
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <video
@@ -100,36 +109,36 @@ export function HeroSection({ content, onOpenAssistant }: HeroSectionProps) {
         />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[1280px] px-4 md:px-8">
+      <div className="relative z-10 mx-auto max-w-[1280px] px-3.5 sm:px-4 md:px-8">
         <div className="max-w-[44rem]">
           <p
             data-hero-item
-            className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#C8C4BA]"
+            className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#C8C4BA] sm:text-[11px] sm:tracking-[0.22em]"
           >
             {content.heroEyebrow}
           </p>
 
           <h1
             data-hero-item
-            className="mt-5 font-serif text-[40px] leading-[1.04] font-normal uppercase tracking-[0.06em] text-[#F7FCF6] md:text-[60px]"
+            className="mt-3.5 break-words font-serif text-[clamp(24px,7.2vw,60px)] leading-[1.08] font-normal uppercase tracking-[0.02em] text-[#F7FCF6] [overflow-wrap:anywhere] sm:mt-5 sm:tracking-[0.06em]"
           >
             {content.heroTitle}
           </h1>
 
           <p
             data-hero-item
-            className="mt-5 max-w-[36rem] text-[15px] leading-[1.65] text-[#C8C4BA] md:text-[16px]"
+            className="mt-3.5 max-w-[36rem] text-[13.5px] leading-[1.6] text-[#C8C4BA] sm:mt-5 sm:text-[15px] md:text-[16px]"
           >
             {content.heroSubtitle}
           </p>
 
           <div
             data-hero-item
-            className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
+            className="mt-6 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:items-center sm:gap-3"
           >
             <a
               href="#booking"
-              className="group inline-flex h-11 items-center justify-center gap-2.5 rounded-[2px] border border-[#B08C8C] bg-[#3E1012]/95 px-6 text-[11px] font-medium uppercase tracking-[0.16em] text-[#F7FCF6] transition-colors duration-150 hover:bg-[#4D1D1F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B08C8C]"
+              className="group inline-flex h-11 items-center justify-center gap-2.5 rounded-[2px] border border-[#B08C8C] bg-[#3E1012]/95 px-5 text-[11px] font-medium uppercase tracking-[0.14em] text-[#F7FCF6] transition-colors duration-150 hover:bg-[#4D1D1F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B08C8C] sm:px-6 sm:tracking-[0.16em]"
             >
               <span>{content.heroCta}</span>
               <ArrowRight
@@ -140,7 +149,7 @@ export function HeroSection({ content, onOpenAssistant }: HeroSectionProps) {
 
             <a
               href="#services"
-              className="inline-flex h-11 items-center justify-center rounded-[2px] border border-[#F7FCF6]/40 bg-[#111B13]/40 px-6 text-[11px] font-medium uppercase tracking-[0.16em] text-[#F7FCF6] backdrop-blur-sm transition-colors duration-150 hover:bg-[#F7FCF6]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B08C8C]"
+              className="inline-flex h-11 items-center justify-center rounded-[2px] border border-[#F7FCF6]/40 bg-[#111B13]/40 px-5 text-[11px] font-medium uppercase tracking-[0.14em] text-[#F7FCF6] backdrop-blur-sm transition-colors duration-150 hover:bg-[#F7FCF6]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B08C8C] sm:px-6 sm:tracking-[0.16em]"
             >
               {content.heroSecondaryCta}
             </a>
@@ -148,7 +157,7 @@ export function HeroSection({ content, onOpenAssistant }: HeroSectionProps) {
 
           <div
             data-hero-item
-            className="mt-7 flex flex-wrap items-center gap-6"
+            className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 sm:mt-7"
           >
             <div className="flex items-center gap-2 text-[12px] text-[#C8C4BA]">
               <ShieldCheck
@@ -181,7 +190,7 @@ export function HeroSection({ content, onOpenAssistant }: HeroSectionProps) {
 
         <div
           data-hero-item
-          className="mt-14 flex flex-col justify-between gap-4 border-t border-[#F7FCF6]/15 pt-6 md:flex-row md:items-center"
+          className="mt-8 flex flex-col justify-between gap-4 border-t border-[#F7FCF6]/15 pt-5 sm:mt-14 sm:pt-6 md:flex-row md:items-center"
         >
           <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-3 sm:divide-x sm:divide-[#F7FCF6]/15">
             <div className="sm:pr-6">

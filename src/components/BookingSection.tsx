@@ -37,7 +37,7 @@ interface FormErrors {
 }
 
 const inputClass =
-  "mt-1.5 h-11 w-full rounded-[2px] border border-[#C9C1B2] bg-[#EDE6DC] px-3.5 text-[13px] text-[#373026] placeholder:text-[#877E6F] focus:border-[#3E1012] focus:outline-none";
+  "mt-1.5 h-11 w-full rounded-[2px] border border-[#C9C1B2] bg-[#EDE6DC] px-3.5 text-[16px] text-[#373026] placeholder:text-[#877E6F] focus:border-[#3E1012] focus:outline-none sm:text-[13px]";
 
 const labelClass =
   "block text-[10px] font-medium uppercase tracking-[0.14em] text-[#6E6659]";
@@ -171,14 +171,14 @@ export function BookingSection({
   return (
     <section
       id="booking"
-      className="bg-[#EEE7DD] py-16 text-[#373026] md:py-24"
+      className="bg-[#EEE7DD] py-12 text-[#373026] sm:py-16 md:py-24"
     >
-      <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-12 px-4 md:px-8 lg:grid-cols-12">
+      <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-10 px-3.5 sm:px-4 md:px-8 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-5">
-          <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#877E6F]">
+          <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#877E6F] sm:text-[11px] sm:tracking-[0.2em]">
             Обратная связь
           </p>
-          <h2 className="mt-2 font-serif text-[28px] leading-[1.12] font-normal uppercase tracking-[0.07em] text-[#373026] md:text-[36px]">
+          <h2 className="mt-2 break-words font-serif text-[clamp(22px,6vw,36px)] leading-[1.12] font-normal uppercase tracking-[0.04em] text-[#373026] sm:tracking-[0.07em]">
             Запись в техцентр
           </h2>
           <div className="my-5 h-px w-8 bg-[#877E6F]" />
@@ -256,7 +256,7 @@ export function BookingSection({
         </div>
 
         <div className="lg:col-span-7">
-          <div className="rounded-[2px] border border-[#D9D3C5] bg-[#EDE6DC]/65 p-6 md:p-8">
+          <div className="rounded-[2px] border border-[#D9D3C5] bg-[#EDE6DC]/65 p-4 sm:p-6 md:p-8">
             <form onSubmit={handleSubmit} noValidate>
               {submitError && (
                 <div
@@ -432,7 +432,7 @@ export function BookingSection({
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="Опишите шум, ошибку на панели приборов или нужные работы"
-                  className="mt-1.5 w-full rounded-[2px] border border-[#C9C1B2] bg-[#EDE6DC] p-3.5 text-[13px] text-[#373026] placeholder:text-[#877E6F] focus:border-[#3E1012] focus:outline-none"
+                  className="mt-1.5 w-full rounded-[2px] border border-[#C9C1B2] bg-[#EDE6DC] p-3.5 text-[16px] text-[#373026] placeholder:text-[#877E6F] focus:border-[#3E1012] focus:outline-none sm:text-[13px]"
                 />
               </div>
 

@@ -80,15 +80,15 @@ export function ProcessSection({ content }: ProcessSectionProps) {
     <section
       id="process"
       ref={sectionRef}
-      className="border-b border-[#D9D3C5] bg-[#EEE7DD] py-16 text-[#373026] md:py-24"
+      className="border-b border-[#D9D3C5] bg-[#EEE7DD] py-12 text-[#373026] sm:py-16 md:py-24"
     >
-      <div className="mx-auto max-w-[1280px] space-y-16 px-4 md:px-8">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+      <div className="mx-auto max-w-[1280px] space-y-12 px-3.5 sm:space-y-16 sm:px-4 md:px-8">
+        <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#877E6F]">
+            <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#877E6F] sm:text-[11px] sm:tracking-[0.2em]">
               Регламент и подход
             </p>
-            <h2 className="mt-2 font-serif text-[28px] leading-[1.12] font-normal uppercase tracking-[0.07em] text-[#373026] md:text-[38px]">
+            <h2 className="mt-2 break-words font-serif text-[clamp(22px,6vw,38px)] leading-[1.12] font-normal uppercase tracking-[0.04em] text-[#373026] sm:tracking-[0.07em]">
               Порядок приёмки и ремонта
             </h2>
             <div className="my-5 h-px w-8 bg-[#877E6F]" />
@@ -148,7 +148,7 @@ export function ProcessSection({ content }: ProcessSectionProps) {
                   type="button"
                   data-stage-card
                   onClick={() => setActiveStage(index)}
-                  className={`relative w-full rounded-[2px] border p-6 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3E1012] ${
+                  className={`relative w-full rounded-[2px] border p-4 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3E1012] sm:p-6 ${
                     isActive
                       ? "border-[#3E1012] bg-[#F4EFE7]"
                       : "border-[#D9D3C5] bg-[#EDE6DC] hover:border-[#877E6F]"

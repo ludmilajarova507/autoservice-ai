@@ -38,11 +38,11 @@ export function FaqSection({ items, onOpenAssistant }: FaqSectionProps) {
     <>
       <section
         aria-label="Отзывы клиентов"
-        className="bg-[#3E1012] py-14 text-[#F7FCF6] md:py-20"
+        className="bg-[#3E1012] py-12 text-[#F7FCF6] sm:py-14 md:py-20"
       >
-        <div className="mx-auto max-w-[1280px] px-4 md:px-8">
+        <div className="mx-auto max-w-[1280px] px-3.5 sm:px-4 md:px-8">
           <div className="text-center">
-            <h2 className="font-serif text-[26px] font-normal uppercase tracking-[0.09em] text-[#F7FCF6] md:text-[34px]">
+            <h2 className="break-words font-serif text-[clamp(22px,6vw,34px)] font-normal uppercase tracking-[0.05em] text-[#F7FCF6] sm:tracking-[0.09em]">
               Отзывы владельцев
             </h2>
             <p
@@ -73,14 +73,14 @@ export function FaqSection({ items, onOpenAssistant }: FaqSectionProps) {
 
       <section
         id="faq"
-        className="border-b border-[#D9D3C5] bg-[#EEE7DD] py-16 text-[#373026] md:py-24"
+        className="border-b border-[#D9D3C5] bg-[#EEE7DD] py-12 text-[#373026] sm:py-16 md:py-24"
       >
-        <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-10 px-4 md:px-8 lg:grid-cols-12">
+        <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-8 px-3.5 sm:gap-10 sm:px-4 md:px-8 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#877E6F]">
+            <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#877E6F] sm:text-[11px] sm:tracking-[0.2em]">
               База знаний
             </p>
-            <h2 className="mt-2 font-serif text-[28px] leading-[1.12] font-normal uppercase tracking-[0.07em] text-[#373026] md:text-[36px]">
+            <h2 className="mt-2 break-words font-serif text-[clamp(22px,6vw,36px)] leading-[1.12] font-normal uppercase tracking-[0.04em] text-[#373026] sm:tracking-[0.07em]">
               Частые вопросы
             </h2>
             <div className="my-4 h-px w-8 bg-[#877E6F]" />

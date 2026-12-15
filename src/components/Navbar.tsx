@@ -9,6 +9,7 @@ interface NavbarProps {
   brandName: string;
   phone: string;
   ctaLabel: string;
+  isTelegram?: boolean;
 }
 
 const NAV_LINKS = [
@@ -19,24 +20,33 @@ const NAV_LINKS = [
   { href: "#booking", label: "Контакты" },
 ];
 
-export function Navbar({ brandName, phone, ctaLabel }: NavbarProps) {
+export function Navbar({
+  brandName,
+  phone,
+  ctaLabel,
+  isTelegram = false,
+}: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#F7FCF6]/10 bg-[#111B13]/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 md:px-8">
+      <div
+        className={`mx-auto flex max-w-[1280px] items-center justify-between px-3.5 sm:px-4 md:px-8 ${
+          isTelegram ? "h-13 sm:h-16" : "h-14 sm:h-16"
+        }`}
+      >
         <Link
           href="/"
-          className="flex items-center gap-3 text-[#F7FCF6] transition-opacity duration-150 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B08C8C]"
+          className="flex min-w-0 flex-1 items-center gap-2.5 pr-2 text-[#F7FCF6] transition-opacity duration-150 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B08C8C] sm:flex-initial sm:gap-3"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#877E6F] text-[#C8C4BA]">
-            <Shield className="h-4 w-4" strokeWidth={1.35} />
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#877E6F] text-[#C8C4BA] sm:h-9 sm:w-9">
+            <Shield className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.35} />
           </span>
-          <span className="flex flex-col">
-            <span className="font-serif text-[17px] leading-none font-normal uppercase tracking-[0.14em] text-[#F7FCF6]">
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate font-serif text-[15px] leading-none font-normal uppercase tracking-[0.08em] text-[#F7FCF6] sm:text-[17px] sm:tracking-[0.14em]">
               {brandName}
             </span>
-            <span className="mt-1 text-[9px] leading-none uppercase tracking-[0.22em] text-[#877E6F]">
+            <span className="mt-1 truncate text-[8px] leading-none uppercase tracking-[0.12em] text-[#877E6F] sm:text-[9px] sm:tracking-[0.22em]">
               Ташкент · Автотехцентр
             </span>
           </span>
@@ -78,7 +88,7 @@ export function Navbar({ brandName, phone, ctaLabel }: NavbarProps) {
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-expanded={mobileOpen}
           aria-label={mobileOpen ? "Закрыть меню" : "Открыть меню"}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-[#F7FCF6]/20 bg-[#141E16] text-[#F7FCF6] transition-colors duration-150 hover:border-[#877E6F] md:hidden"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[2px] border border-[#F7FCF6]/20 bg-[#141E16] text-[#F7FCF6] transition-colors duration-150 hover:border-[#877E6F] sm:h-10 sm:w-10 md:hidden"
         >
           {mobileOpen ? (
             <X className="h-[18px] w-[18px]" strokeWidth={1.5} />

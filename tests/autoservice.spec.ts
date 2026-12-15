@@ -84,6 +84,17 @@ test.describe.serial("Апекс Сервис — сквозные E2E-тест�
     );
     expect(desktopOverflow).toBe(true);
 
+    await page.setViewportSize({ width: 320, height: 568 });
+    const miniWidthOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth + 2
+    );
+    expect(miniWidthOverflow).toBe(true);
+
+    const h1Box = await page.locator("h1").boundingBox();
+    expect(h1Box).not.toBeNull();
+    expect(h1Box!.x).toBeGreaterThanOrEqual(0);
+    expect(h1Box!.x + h1Box!.width).toBeLessThanOrEqual(321);
+
     await page.setViewportSize({ width: 390, height: 844 });
     const mobileOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth + 2
@@ -366,10 +377,16 @@ test.describe.serial("Апекс Сервис — сквозные E2E-тест�
       { initData: signedInitData, user: tgUser }
     );
 
+    await page.setViewportSize({ width: 340, height: 640 });
     await page.goto("/");
     const miniAppBanner = page.getByTestId("telegram-miniapp-banner");
     await expect(miniAppBanner).toBeVisible();
     await expect(miniAppBanner).toContainText("@dilshod_uz");
     await expect(page.locator("#booking-name")).toHaveValue("Дильшод Рахимов");
+
+    const miniAppDock = page.getByTestId("telegram-miniapp-dock");
+    await expect(miniAppDock).toBeVisible();
+    await miniAppDock.getByTestId("assistant-toggle").click();
+    await expect(page.getByTestId("assistant-input")).toBeVisible();
   });
 });

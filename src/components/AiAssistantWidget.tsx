@@ -17,6 +17,7 @@ interface AiAssistantWidgetProps {
   isOpen: boolean;
   onToggle: (open: boolean) => void;
   qaEntries?: QaItem[];
+  isTelegram?: boolean;
 }
 
 const SESSION_STORAGE_KEY = "apex_assistant_session_id";
@@ -48,6 +49,7 @@ export function AiAssistantWidget({
   isOpen,
   onToggle,
   qaEntries = [],
+  isTelegram = false,
 }: AiAssistantWidgetProps) {
   const [sessionId, setSessionId] = useState<string>("");
   const [messages, setMessages] = useState<ChatMessageItem[]>([]);
@@ -158,7 +160,13 @@ export function AiAssistantWidget({
   }
 
   return (
-    <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 md:right-6 md:bottom-[max(1.5rem,env(safe-area-inset-bottom))]">
+    <div
+      className={`fixed right-3 z-50 md:right-6 ${
+        isTelegram
+          ? "bottom-[calc(4.25rem+env(safe-area-inset-bottom))]"
+          : "bottom-[max(0.75rem,env(safe-area-inset-bottom))] md:bottom-[max(1.5rem,env(safe-area-inset-bottom))]"
+      }`}
+    >
       <AnimatePresence>
         {isOpen && (
           <motion.section
@@ -167,7 +175,7 @@ export function AiAssistantWidget({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.97 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-3 flex h-[500px] w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-[4px] border border-[#877E6F]/60 bg-[#EEE7DD] text-[#373026] shadow-[0_20px_54px_rgba(17,27,19,0.45)]"
+            className="mb-3 flex h-[min(460px,calc(100dvh-7.5rem))] w-[calc(100vw-1.5rem)] max-w-[400px] flex-col overflow-hidden rounded-[4px] border border-[#877E6F]/60 bg-[#EEE7DD] text-[#373026] shadow-[0_20px_54px_rgba(17,27,19,0.45)]"
           >
             <div className="flex items-center justify-between border-b border-[#F7FCF6]/10 bg-[#111B13] px-4 py-3.5 text-[#F7FCF6]">
               <div>
@@ -308,7 +316,7 @@ export function AiAssistantWidget({
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder="Задайте вопрос по ремонту или ценам"
                 aria-label="Вопрос ассистенту"
-                className="h-10 flex-1 rounded-[2px] border border-[#C9C1B2] bg-[#F4EFE7] px-3 text-[13px] text-[#373026] placeholder:text-[#877E6F] focus:border-[#3E1012] focus:outline-none disabled:opacity-60"
+                className="h-10 flex-1 rounded-[2px] border border-[#C9C1B2] bg-[#F4EFE7] px-3 text-[16px] text-[#373026] placeholder:text-[#877E6F] focus:border-[#3E1012] focus:outline-none disabled:opacity-60 sm:text-[13px]"
               />
               <button
                 data-testid="assistant-send"
@@ -324,18 +332,23 @@ export function AiAssistantWidget({
         )}
       </AnimatePresence>
 
-      <div className="flex justify-end">
-        <button
-          type="button"
-          data-testid="assistant-toggle"
-          onClick={() => onToggle(!isOpen)}
-          aria-expanded={isOpen}
-          className="inline-flex h-11 items-center gap-2.5 rounded-[2px] border border-[#B08C8C] bg-[#3E1012] px-4 text-[11px] font-medium uppercase tracking-[0.14em] text-[#F7FCF6] shadow-[0_10px_28px_rgba(17,27,19,0.38)] transition-colors duration-150 hover:bg-[#4D1D1F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B08C8C]"
-        >
-          <MessageSquare className="h-4 w-4 text-[#C8C4BA]" strokeWidth={1.5} />
-          <span>{isOpen ? "Скрыть ассистента" : "ИИ-мастер"}</span>
-        </button>
-      </div>
+      {!isTelegram && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            data-testid="assistant-toggle"
+            onClick={() => onToggle(!isOpen)}
+            aria-expanded={isOpen}
+            className="inline-flex h-10 items-center gap-2 rounded-[2px] border border-[#B08C8C] bg-[#3E1012] px-3.5 text-[10px] font-medium uppercase tracking-[0.12em] text-[#F7FCF6] shadow-[0_10px_28px_rgba(17,27,19,0.38)] transition-colors duration-150 hover:bg-[#4D1D1F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B08C8C] sm:h-11 sm:gap-2.5 sm:px-4 sm:text-[11px] sm:tracking-[0.14em]"
+          >
+            <MessageSquare
+              className="h-3.5 w-3.5 text-[#C8C4BA] sm:h-4 sm:w-4"
+              strokeWidth={1.5}
+            />
+            <span>{isOpen ? "Скрыть ассистента" : "ИИ-мастер"}</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }

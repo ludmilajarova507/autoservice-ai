@@ -33,43 +33,43 @@ export function BentoHighlights({
           />
         </div>
 
-        <div className="flex flex-col justify-center px-6 py-14 md:px-12 lg:col-span-6 lg:px-14 lg:py-20">
-          <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#877E6F]">
+        <div className="flex flex-col justify-center px-4 py-12 sm:px-6 md:px-12 lg:col-span-6 lg:px-14 lg:py-20">
+          <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#877E6F] sm:text-[11px] sm:tracking-[0.2em]">
             Мастерство и регламент
           </p>
 
-          <h2 className="mt-3 font-serif text-[28px] leading-[1.12] font-normal uppercase tracking-[0.06em] text-[#F7FCF6] md:text-[38px]">
+          <h2 className="mt-3 break-words font-serif text-[clamp(22px,6vw,38px)] leading-[1.12] font-normal uppercase tracking-[0.04em] text-[#F7FCF6] sm:tracking-[0.06em]">
             {content.aboutTitle}
           </h2>
 
-          <p className="mt-5 text-[14px] leading-[1.7] text-[#C8C4BA]">
+          <p className="mt-4 text-[13.5px] leading-[1.7] text-[#C8C4BA] sm:mt-5 sm:text-[14px]">
             {content.aboutText}
           </p>
 
-          <div className="mt-8 grid grid-cols-3 gap-4 border-y border-[#F7FCF6]/12 py-5">
+          <div className="mt-7 grid grid-cols-3 gap-3 border-y border-[#F7FCF6]/12 py-5 sm:mt-8 sm:gap-4">
             <div>
-              <div className="font-serif text-[26px] leading-none text-[#F7FCF6] tabular-nums">
+              <div className="font-serif text-[20px] leading-none text-[#F7FCF6] tabular-nums sm:text-[26px]">
                 {content.yearsExperience} лет
               </div>
-              <div className="mt-1.5 text-[10px] uppercase tracking-[0.14em] text-[#877E6F]">
+              <div className="mt-1.5 text-[9px] uppercase tracking-[0.1em] text-[#877E6F] sm:text-[10px] sm:tracking-[0.14em]">
                 Опыт мастеров
               </div>
             </div>
             <div>
-              <div className="font-serif text-[26px] leading-none text-[#F7FCF6] tabular-nums">
+              <div className="font-serif text-[20px] leading-none text-[#F7FCF6] tabular-nums sm:text-[26px]">
                 {Number(content.carsServiced || 0)
                   .toLocaleString("ru-RU")
                   .replace(/\u00a0/g, " ")}
               </div>
-              <div className="mt-1.5 text-[10px] uppercase tracking-[0.14em] text-[#877E6F]">
+              <div className="mt-1.5 text-[9px] uppercase tracking-[0.1em] text-[#877E6F] sm:text-[10px] sm:tracking-[0.14em]">
                 Авто в работе
               </div>
             </div>
             <div>
-              <div className="font-serif text-[26px] leading-none text-[#F7FCF6] tabular-nums">
+              <div className="font-serif text-[20px] leading-none text-[#F7FCF6] tabular-nums sm:text-[26px]">
                 {content.warrantyMonths} мес.
               </div>
-              <div className="mt-1.5 text-[10px] uppercase tracking-[0.14em] text-[#877E6F]">
+              <div className="mt-1.5 text-[9px] uppercase tracking-[0.1em] text-[#877E6F] sm:text-[10px] sm:tracking-[0.14em]">
                 Гарантия
               </div>
             </div>

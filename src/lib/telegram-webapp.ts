@@ -25,6 +25,7 @@ interface RawTelegramWebApp {
   expand?: () => void;
   setHeaderColor?: (color: string) => void;
   setBackgroundColor?: (color: string) => void;
+  setBottomBarColor?: (color: string) => void;
   HapticFeedback?: {
     notificationOccurred?: (type: "error" | "success" | "warning") => void;
   };
@@ -52,13 +53,13 @@ export function useTelegramWebApp(): TelegramWebAppState {
 
   useEffect(() => {
     let cancelled = false;
+    let attempts = 0;
 
-    async function initTelegram() {
-      await Promise.resolve();
-      if (cancelled || typeof window === "undefined") return;
+    function tryInitTelegram(): boolean {
+      if (cancelled || typeof window === "undefined") return true;
 
       const tg = window.Telegram?.WebApp;
-      if (!tg) return;
+      if (!tg) return false;
 
       const hasInitData = Boolean(tg.initData && tg.initData.length > 0);
       const hasTelegramPlatform = Boolean(
@@ -66,13 +67,14 @@ export function useTelegramWebApp(): TelegramWebAppState {
       );
 
       if (!hasInitData && !hasTelegramPlatform) {
-        return;
+        return false;
       }
 
       tg.ready?.();
       tg.expand?.();
       tg.setHeaderColor?.("#111B13");
       tg.setBackgroundColor?.("#111B13");
+      tg.setBottomBarColor?.("#111B13");
 
       const rawUser = tg.initDataUnsafe?.user;
       const mappedUser: TelegramClientUser | null =
@@ -94,12 +96,31 @@ export function useTelegramWebApp(): TelegramWebAppState {
         setUser(mappedUser);
         setInitData(tg.initData || "");
       }
+      return true;
     }
 
-    void initTelegram();
+    let intervalId: number | null = null;
+
+    void Promise.resolve().then(() => {
+      if (cancelled) return;
+      if (tryInitTelegram()) return;
+
+      intervalId = window.setInterval(() => {
+        attempts += 1;
+        if (tryInitTelegram() || attempts >= 30) {
+          if (intervalId !== null) {
+            window.clearInterval(intervalId);
+            intervalId = null;
+          }
+        }
+      }, 150);
+    });
 
     return () => {
       cancelled = true;
+      if (intervalId !== null) {
+        window.clearInterval(intervalId);
+      }
     };
   }, []);
 

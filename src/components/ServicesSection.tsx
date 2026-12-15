@@ -42,15 +42,15 @@ export function ServicesSection({
   return (
     <section
       id="services"
-      className="border-b border-[#D9D3C5] bg-[#EEE7DD] py-16 text-[#373026] md:py-24"
+      className="border-b border-[#D9D3C5] bg-[#EEE7DD] py-12 text-[#373026] sm:py-16 md:py-24"
     >
-      <div className="mx-auto max-w-[1280px] px-4 md:px-8">
-        <div className="flex flex-col justify-between gap-4 border-b border-[#D9D3C5] pb-6 md:flex-row md:items-end">
+      <div className="mx-auto max-w-[1280px] px-3.5 sm:px-4 md:px-8">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#D9D3C5] pb-5 sm:pb-6 md:flex-row md:items-end">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#877E6F]">
+            <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#877E6F] sm:text-[11px] sm:tracking-[0.2em]">
               Регламентный каталог
             </p>
-            <h2 className="mt-2 font-serif text-[28px] leading-[1.12] font-normal uppercase tracking-[0.07em] text-[#373026] md:text-[38px]">
+            <h2 className="mt-2 break-words font-serif text-[clamp(22px,6vw,38px)] leading-[1.12] font-normal uppercase tracking-[0.04em] text-[#373026] sm:tracking-[0.07em]">
               Услуги и прайс-лист
             </h2>
           </div>
@@ -83,7 +83,7 @@ export function ServicesSection({
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="flex h-full flex-col justify-between rounded-[2px] border border-[#D9D3C5] bg-[#EDE6DC] p-6 transition-colors duration-150 hover:border-[#877E6F]"
+              className="flex h-full flex-col justify-between rounded-[2px] border border-[#D9D3C5] bg-[#EDE6DC] p-4 transition-colors duration-150 hover:border-[#877E6F] sm:p-6"
             >
               <div>
                 <div className="flex items-center justify-between gap-3">

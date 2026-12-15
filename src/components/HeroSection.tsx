@@ -10,7 +10,6 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import type { SiteContent } from "@/lib/default-content";
-import { GridBackdrop } from "./ui/GridBackdrop";
 
 interface HeroSectionProps {
   content: SiteContent;
@@ -73,7 +72,7 @@ export function HeroSection({ content, onOpenAssistant }: HeroSectionProps) {
     <section
       ref={rootRef}
       data-enter
-      className="relative overflow-hidden border-b border-white/10 bg-[#09090B] pt-14 pb-16 md:pt-20 md:pb-24"
+      className="relative overflow-hidden border-b border-[#F7FCF6]/12 bg-[#111B13] pt-16 pb-16 md:pt-24 md:pb-24"
     >
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <video
@@ -93,39 +92,33 @@ export function HeroSection({ content, onOpenAssistant }: HeroSectionProps) {
 
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#09090B]/90 via-[#09090B]/50 to-[#09090B]/15"
+          className="absolute inset-0 bg-gradient-to-r from-[#111B13]/92 via-[#111B13]/58 to-[#111B13]/15"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#09090B] via-transparent to-[#09090B]/30"
+          className="absolute inset-0 bg-gradient-to-t from-[#111B13]/85 via-transparent to-[#111B13]/35"
         />
       </div>
 
-      <GridBackdrop />
-
-      <div className="relative z-10 mx-auto max-w-[1280px] px-4 md:px-6">
+      <div className="relative z-10 mx-auto max-w-[1280px] px-4 md:px-8">
         <div className="max-w-[44rem]">
-          <div
+          <p
             data-hero-item
-            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#111113]/80 px-3.5 py-1.5 text-[13px] text-[#E4E4E7] backdrop-blur-md"
+            className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#C8C4BA]"
           >
-            <span
-              aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full bg-[#EA580C]"
-            />
-            <span>{content.heroEyebrow}</span>
-          </div>
+            {content.heroEyebrow}
+          </p>
 
           <h1
             data-hero-item
-            className="mt-6 text-[36px] leading-[1.05] font-medium tracking-[-0.025em] text-[#FAFAFA] md:text-[58px]"
+            className="mt-5 font-serif text-[40px] leading-[1.04] font-normal uppercase tracking-[0.06em] text-[#F7FCF6] md:text-[60px]"
           >
             {content.heroTitle}
           </h1>
 
           <p
             data-hero-item
-            className="mt-5 max-w-[36rem] text-[16px] leading-[1.6] text-[#D4D4D8] md:text-[18px]"
+            className="mt-5 max-w-[36rem] text-[15px] leading-[1.65] text-[#C8C4BA] md:text-[16px]"
           >
             {content.heroSubtitle}
           </p>
@@ -136,18 +129,18 @@ export function HeroSection({ content, onOpenAssistant }: HeroSectionProps) {
           >
             <a
               href="#booking"
-              className="group inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#FAFAFA] px-6 text-[14px] font-medium text-[#09090B] transition-[background-color,transform] duration-150 hover:bg-[#E4E4E7] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C]"
+              className="group inline-flex h-11 items-center justify-center gap-2.5 rounded-[2px] border border-[#B08C8C] bg-[#3E1012]/95 px-6 text-[11px] font-medium uppercase tracking-[0.16em] text-[#F7FCF6] transition-colors duration-150 hover:bg-[#4D1D1F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B08C8C]"
             >
               <span>{content.heroCta}</span>
               <ArrowRight
-                className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
                 strokeWidth={1.5}
               />
             </a>
 
             <a
               href="#services"
-              className="inline-flex h-12 items-center justify-center rounded-xl border border-white/15 bg-[#111113]/80 px-6 text-[14px] font-medium text-[#FAFAFA] backdrop-blur-md transition-[border-color,background-color,transform] duration-150 hover:border-white/30 hover:bg-[#18181B] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C]"
+              className="inline-flex h-11 items-center justify-center rounded-[2px] border border-[#F7FCF6]/40 bg-[#111B13]/40 px-6 text-[11px] font-medium uppercase tracking-[0.16em] text-[#F7FCF6] backdrop-blur-sm transition-colors duration-150 hover:bg-[#F7FCF6]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B08C8C]"
             >
               {content.heroSecondaryCta}
             </a>
@@ -155,16 +148,16 @@ export function HeroSection({ content, onOpenAssistant }: HeroSectionProps) {
 
           <div
             data-hero-item
-            className="mt-6 flex flex-wrap items-center gap-6"
+            className="mt-7 flex flex-wrap items-center gap-6"
           >
-            <div className="flex items-center gap-2 text-[13px] text-[#D4D4D8]">
+            <div className="flex items-center gap-2 text-[12px] text-[#C8C4BA]">
               <ShieldCheck
-                className="h-4 w-4 text-[#EA580C]"
+                className="h-4 w-4 text-[#B08C8C]"
                 strokeWidth={1.5}
               />
               <span>
                 Гарантия{" "}
-                <span className="font-mono text-[#FAFAFA] tabular-nums">
+                <span className="font-mono text-[#F7FCF6] tabular-nums">
                   {content.warrantyMonths} мес.
                 </span>
               </span>
@@ -173,13 +166,13 @@ export function HeroSection({ content, onOpenAssistant }: HeroSectionProps) {
             <button
               type="button"
               onClick={onOpenAssistant}
-              className="inline-flex items-center gap-2 text-[13px] font-medium text-[#E4E4E7] transition-colors duration-150 hover:text-[#FAFAFA] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#EA580C]"
+              className="inline-flex items-center gap-2 text-[12px] font-medium text-[#F7FCF6] transition-colors duration-150 hover:text-[#C8C4BA] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B08C8C]"
             >
               <MessageSquare
-                className="h-4 w-4 text-[#EA580C]"
+                className="h-4 w-4 text-[#B08C8C]"
                 strokeWidth={1.5}
               />
-              <span className="underline decoration-white/25 underline-offset-4">
+              <span className="underline decoration-[#877E6F] underline-offset-4">
                 Узнать стоимость у ИИ-мастера
               </span>
             </button>
@@ -188,30 +181,30 @@ export function HeroSection({ content, onOpenAssistant }: HeroSectionProps) {
 
         <div
           data-hero-item
-          className="mt-12 flex flex-col justify-between gap-4 md:flex-row md:items-end"
+          className="mt-14 flex flex-col justify-between gap-4 border-t border-[#F7FCF6]/15 pt-6 md:flex-row md:items-center"
         >
-          <div className="grid flex-1 grid-cols-1 divide-y divide-white/10 rounded-2xl border border-white/12 bg-[#111113]/80 backdrop-blur-xl sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            <div className="px-5 py-4">
-              <div className="text-[12px] text-[#A1A1AA]">
+          <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-3 sm:divide-x sm:divide-[#F7FCF6]/15">
+            <div className="sm:pr-6">
+              <div className="text-[10px] uppercase tracking-[0.18em] text-[#877E6F]">
                 Компьютерная диагностика
               </div>
-              <div className="mt-1 font-mono text-[16px] font-medium text-[#FAFAFA] tabular-nums">
+              <div className="mt-1.5 font-mono text-[15px] font-medium text-[#F7FCF6] tabular-nums">
                 от 180 000 сум
               </div>
             </div>
-            <div className="px-5 py-4">
-              <div className="text-[12px] text-[#A1A1AA]">
-                Мощность техцентра
+            <div className="sm:px-6">
+              <div className="text-[10px] uppercase tracking-[0.18em] text-[#877E6F]">
+                Оснащение постов
               </div>
-              <div className="mt-1 font-mono text-[16px] font-medium text-[#FAFAFA] tabular-nums">
+              <div className="mt-1.5 font-mono text-[15px] font-medium text-[#F7FCF6] tabular-nums">
                 6 подъёмников · 3D стенд
               </div>
             </div>
-            <div className="px-5 py-4">
-              <div className="text-[12px] text-[#A1A1AA]">
+            <div className="sm:pl-6">
+              <div className="text-[10px] uppercase tracking-[0.18em] text-[#877E6F]">
                 Гарантия по договору
               </div>
-              <div className="mt-1 font-mono text-[16px] font-medium text-[#F97316] tabular-nums">
+              <div className="mt-1.5 font-mono text-[15px] font-medium text-[#F7FCF6] tabular-nums">
                 {content.warrantyMonths} месяцев
               </div>
             </div>
@@ -226,7 +219,7 @@ export function HeroSection({ content, onOpenAssistant }: HeroSectionProps) {
                 ? "Поставить фоновое видео на паузу"
                 : "Воспроизвести фоновое видео"
             }
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center self-end rounded-xl border border-white/15 bg-[#111113]/85 text-[#E4E4E7] backdrop-blur-md transition-colors duration-150 hover:border-white/30 hover:text-[#FAFAFA]"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center self-end rounded-[2px] border border-[#F7FCF6]/25 bg-[#111B13]/75 text-[#F7FCF6] backdrop-blur-sm transition-colors duration-150 hover:border-[#877E6F]"
           >
             {isPlaying ? (
               <Pause className="h-4 w-4" strokeWidth={1.5} />

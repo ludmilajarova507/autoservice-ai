@@ -9,15 +9,15 @@ import {
   type ServiceItem,
   type SiteContent,
 } from "@/lib/default-content";
-import { Navbar } from "./Navbar";
-import { HeroSection } from "./HeroSection";
-import { BentoHighlights } from "./BentoHighlights";
-import { ServicesSection } from "./ServicesSection";
-import { ProcessSection } from "./ProcessSection";
-import { FaqSection } from "./FaqSection";
-import { BookingSection } from "./BookingSection";
-import { Footer } from "./Footer";
 import { AiAssistantWidget } from "./AiAssistantWidget";
+import { BentoHighlights } from "./BentoHighlights";
+import { BookingSection } from "./BookingSection";
+import { FaqSection } from "./FaqSection";
+import { Footer } from "./Footer";
+import { HeroSection } from "./HeroSection";
+import { Navbar } from "./Navbar";
+import { ProcessSection } from "./ProcessSection";
+import { ServicesSection } from "./ServicesSection";
 
 interface AutoServiceShellProps {
   content?: SiteContent;
@@ -44,7 +44,7 @@ export function AutoServiceShell({
   }
 
   return (
-    <div className="min-h-screen bg-[#09090B] text-[#FAFAFA]">
+    <div className="min-h-screen bg-[#EEE7DD] text-[#373026]">
       <Navbar
         brandName={content.brandName}
         phone={content.phone}
@@ -57,14 +57,14 @@ export function AutoServiceShell({
           onOpenAssistant={() => setAssistantOpen(true)}
         />
 
-        <BentoHighlights
-          content={content}
-          onOpenAssistant={() => setAssistantOpen(true)}
-        />
-
         <ServicesSection
           services={services}
           onSelectService={handleSelectService}
+        />
+
+        <BentoHighlights
+          content={content}
+          onOpenAssistant={() => setAssistantOpen(true)}
         />
 
         <ProcessSection content={content} />

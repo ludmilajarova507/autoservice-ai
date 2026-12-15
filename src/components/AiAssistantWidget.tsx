@@ -251,14 +251,14 @@ export function AiAssistantWidget({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.97 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-3 flex h-[500px] w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#111113]/95 backdrop-blur-xl shadow-[0_24px_64px_rgba(0,0,0,0.65)]"
+            className="mb-3 flex h-[500px] w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-[4px] border border-[#877E6F]/60 bg-[#EEE7DD] text-[#373026] shadow-[0_20px_54px_rgba(17,27,19,0.45)]"
           >
-            <div className="flex items-center justify-between border-b border-white/10 bg-[#18181B] px-4 py-3.5 text-[#FAFAFA]">
+            <div className="flex items-center justify-between border-b border-[#F7FCF6]/10 bg-[#111B13] px-4 py-3.5 text-[#F7FCF6]">
               <div>
-                <div className="text-[14px] font-medium">
+                <div className="font-serif text-[16px] tracking-[0.06em] uppercase">
                   Ассистент техцентра
                 </div>
-                <div className="mt-0.5 font-mono text-[11px] text-[#A1A1AA]">
+                <div className="mt-0.5 font-mono text-[10px] text-[#C8C4BA]">
                   База знаний · Gemini 3.1 Flash Lite / Groq
                 </div>
               </div>
@@ -266,20 +266,20 @@ export function AiAssistantWidget({
                 type="button"
                 onClick={() => onToggle(false)}
                 aria-label="Свернуть окно ассистента"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#A1A1AA] transition-colors duration-150 hover:bg-white/[0.08] hover:text-[#FAFAFA]"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-[2px] text-[#C8C4BA] transition-colors duration-150 hover:bg-[#1C281F] hover:text-[#F7FCF6]"
               >
                 <X className="h-4 w-4" strokeWidth={1.5} />
               </button>
             </div>
 
-            <div className="flex flex-wrap gap-1.5 border-b border-white/8 bg-[#09090B]/70 px-3 py-2.5">
+            <div className="flex flex-wrap gap-1.5 border-b border-[#D9D3C5] bg-[#EDE6DC] px-3 py-2.5">
               {starterQuestions.map((q) => (
                 <button
                   key={q}
                   type="button"
                   disabled={isSending}
                   onClick={() => void submitQuestion(q)}
-                  className="rounded-lg border border-white/10 bg-[#18181B] px-2.5 py-1 text-left text-[12px] text-[#D4D4D8] transition-colors duration-150 hover:border-[#EA580C]/50 hover:text-[#FAFAFA] disabled:opacity-50"
+                  className="rounded-[2px] border border-[#D9D3C5] bg-[#F4EFE7] px-2.5 py-1 text-left text-[11px] text-[#373026] transition-colors duration-150 hover:border-[#3E1012] disabled:opacity-50"
                 >
                   {q}
                 </button>
@@ -288,13 +288,13 @@ export function AiAssistantWidget({
 
             <div
               ref={scrollContainerRef}
-              className="flex-1 space-y-3 overflow-y-auto p-4"
+              className="flex-1 space-y-3 overflow-y-auto bg-[#EEE7DD] p-4"
             >
               <div className="flex flex-col items-start">
-                <div className="max-w-[88%] rounded-xl border border-white/10 bg-[#18181B] px-3.5 py-2.5 text-[13px] leading-[1.55] text-[#E4E4E7]">
-                  <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[11px] text-[#A1A1AA]">
+                <div className="max-w-[88%] rounded-[2px] border border-[#D9D3C5] bg-[#F4EFE7] px-3.5 py-2.5 text-[13px] leading-[1.55] text-[#373026]">
+                  <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#877E6F]">
                     <Database
-                      className="h-3 w-3 text-[#EA580C]"
+                      className="h-3 w-3 text-[#3E1012]"
                       strokeWidth={1.5}
                     />
                     <span>База знаний</span>
@@ -325,22 +325,22 @@ export function AiAssistantWidget({
                     }`}
                   >
                     <div
-                      className={`max-w-[88%] rounded-xl px-3.5 py-2.5 text-[13px] leading-[1.55] ${
+                      className={`max-w-[88%] rounded-[2px] px-3.5 py-2.5 text-[13px] leading-[1.55] ${
                         isUser
-                          ? "bg-[#FAFAFA] text-[#09090B]"
-                          : "border border-white/10 bg-[#18181B] text-[#E4E4E7]"
+                          ? "bg-[#3E1012] text-[#F7FCF6]"
+                          : "border border-[#D9D3C5] bg-[#F4EFE7] text-[#373026]"
                       }`}
                     >
                       {!isUser && (
-                        <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[11px] text-[#A1A1AA]">
+                        <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#877E6F]">
                           {message.source === "database" ? (
                             <Database
-                              className="h-3 w-3 text-[#EA580C]"
+                              className="h-3 w-3 text-[#3E1012]"
                               strokeWidth={1.5}
                             />
                           ) : (
                             <Sparkles
-                              className="h-3 w-3 text-[#F97316]"
+                              className="h-3 w-3 text-[#3E1012]"
                               strokeWidth={1.5}
                             />
                           )}
@@ -359,14 +359,14 @@ export function AiAssistantWidget({
                             onChange={(e) => setEditDraft(e.target.value)}
                             rows={3}
                             aria-label="Редактировать текст сообщения"
-                            className="w-full rounded-md border border-white/20 bg-[#09090B] p-2 text-[13px] text-[#FAFAFA] focus:border-[#EA580C] focus:outline-none"
+                            className="w-full rounded-[2px] border border-[#877E6F] bg-[#EEE7DD] p-2 text-[13px] text-[#373026] focus:border-[#3E1012] focus:outline-none"
                           />
                           <div className="flex items-center justify-end gap-1.5">
                             <button
                               type="button"
                               disabled={isBusy}
                               onClick={() => void saveEdit(message.id)}
-                              className="inline-flex h-7 items-center gap-1 rounded-md bg-[#EA580C] px-2.5 text-[12px] font-medium text-white disabled:opacity-60"
+                              className="inline-flex h-7 items-center gap-1 rounded-[2px] bg-[#3E1012] px-2.5 text-[11px] font-medium text-[#F7FCF6] disabled:opacity-60"
                             >
                               <Check className="h-3 w-3" strokeWidth={1.5} />
                               <span>Сохранить</span>
@@ -375,7 +375,7 @@ export function AiAssistantWidget({
                               type="button"
                               disabled={isBusy}
                               onClick={() => setEditingId(null)}
-                              className="inline-flex h-7 items-center rounded-md border border-white/15 bg-[#18181B] px-2 text-[12px] text-[#D4D4D8]"
+                              className="inline-flex h-7 items-center rounded-[2px] border border-[#C9C1B2] bg-[#EDE6DC] px-2 text-[11px] text-[#373026]"
                             >
                               Отмена
                             </button>
@@ -394,7 +394,7 @@ export function AiAssistantWidget({
                           data-testid="edit-message-btn"
                           onClick={() => startEdit(message)}
                           aria-label="Редактировать сообщение"
-                          className="inline-flex items-center gap-1 text-[11px] text-[#71717A] transition-colors duration-150 hover:text-[#FAFAFA] disabled:opacity-50"
+                          className="inline-flex items-center gap-1 text-[11px] text-[#6E6659] transition-colors duration-150 hover:text-[#373026] disabled:opacity-50"
                         >
                           <Pencil className="h-3 w-3" strokeWidth={1.5} />
                           <span>Изменить</span>
@@ -405,7 +405,7 @@ export function AiAssistantWidget({
                           data-testid="delete-message-btn"
                           onClick={() => void deleteMessage(message.id)}
                           aria-label="Удалить сообщение"
-                          className="inline-flex items-center gap-1 text-[11px] text-[#71717A] transition-colors duration-150 hover:text-[#F87171] disabled:opacity-50"
+                          className="inline-flex items-center gap-1 text-[11px] text-[#6E6659] transition-colors duration-150 hover:text-[#991B1B] disabled:opacity-50"
                         >
                           <Trash2 className="h-3 w-3" strokeWidth={1.5} />
                           <span>Удалить</span>
@@ -417,9 +417,9 @@ export function AiAssistantWidget({
               })}
 
               {isSending && (
-                <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#18181B] px-3.5 py-2.5 text-[12px] text-[#A1A1AA]">
+                <div className="flex items-center gap-2 rounded-[2px] border border-[#D9D3C5] bg-[#F4EFE7] px-3.5 py-2.5 text-[12px] text-[#6E6659]">
                   <Loader2
-                    className="h-3.5 w-3.5 animate-spin text-[#EA580C]"
+                    className="h-3.5 w-3.5 animate-spin text-[#3E1012]"
                     strokeWidth={1.5}
                   />
                   <span>Проверяю базу знаний и подбираю ответ...</span>
@@ -429,7 +429,7 @@ export function AiAssistantWidget({
               {errorText && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2 rounded-xl border border-[#DC2626]/35 bg-[#DC2626]/10 px-3 py-2.5 text-[12px] text-[#FCA5A5]"
+                  className="flex items-start gap-2 rounded-[2px] border border-[#991B1B]/35 bg-[#991B1B]/10 px-3 py-2.5 text-[12px] text-[#7F1D1D]"
                 >
                   <AlertCircle
                     className="mt-0.5 h-3.5 w-3.5 shrink-0"
@@ -442,7 +442,7 @@ export function AiAssistantWidget({
 
             <form
               onSubmit={handleFormSubmit}
-              className="flex items-center gap-2 border-t border-white/10 bg-[#18181B] p-3"
+              className="flex items-center gap-2 border-t border-[#D9D3C5] bg-[#EDE6DC] p-3"
             >
               <input
                 data-testid="assistant-input"
@@ -452,14 +452,14 @@ export function AiAssistantWidget({
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder="Задайте вопрос по ремонту или ценам"
                 aria-label="Вопрос ассистенту"
-                className="h-10 flex-1 rounded-lg border border-white/12 bg-[#09090B] px-3 text-[13px] text-[#FAFAFA] placeholder:text-[#71717A] focus:border-[#EA580C] focus:outline-none disabled:opacity-60"
+                className="h-10 flex-1 rounded-[2px] border border-[#C9C1B2] bg-[#F4EFE7] px-3 text-[13px] text-[#373026] placeholder:text-[#877E6F] focus:border-[#3E1012] focus:outline-none disabled:opacity-60"
               />
               <button
                 data-testid="assistant-send"
                 type="submit"
                 disabled={isSending}
                 aria-label="Отправить вопрос"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EA580C] text-white transition-[background-color,transform] duration-150 hover:bg-[#C2410C] active:scale-[0.98] disabled:opacity-60"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] bg-[#3E1012] text-[#F7FCF6] transition-colors duration-150 hover:bg-[#4D1D1F] disabled:opacity-60"
               >
                 <Send className="h-4 w-4" strokeWidth={1.5} />
               </button>
@@ -474,11 +474,9 @@ export function AiAssistantWidget({
           data-testid="assistant-toggle"
           onClick={() => onToggle(!isOpen)}
           aria-expanded={isOpen}
-          className="inline-flex h-12 items-center gap-2.5 rounded-xl border border-white/15 bg-[#111113]/95 px-4 text-[14px] font-medium text-[#FAFAFA] backdrop-blur-xl shadow-[0_12px_36px_rgba(0,0,0,0.55)] transition-[border-color,background-color,transform] duration-150 hover:border-[#EA580C]/60 hover:bg-[#18181B] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C]"
+          className="inline-flex h-11 items-center gap-2.5 rounded-[2px] border border-[#B08C8C] bg-[#3E1012] px-4 text-[11px] font-medium uppercase tracking-[0.14em] text-[#F7FCF6] shadow-[0_10px_28px_rgba(17,27,19,0.38)] transition-colors duration-150 hover:bg-[#4D1D1F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B08C8C]"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EA580C]/15 text-[#EA580C]">
-            <MessageSquare className="h-4 w-4" strokeWidth={1.5} />
-          </span>
+          <MessageSquare className="h-4 w-4 text-[#C8C4BA]" strokeWidth={1.5} />
           <span>{isOpen ? "Скрыть ассистента" : "ИИ-мастер"}</span>
         </button>
       </div>

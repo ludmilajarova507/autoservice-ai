@@ -6,6 +6,7 @@ import {
   CalendarCheck,
   CheckCircle2,
   Clock,
+  Mail,
   MapPin,
   Phone,
 } from "lucide-react";
@@ -15,7 +16,6 @@ import {
   type ServiceItem,
   type SiteContent,
 } from "@/lib/default-content";
-import { SpotlightCard } from "./ui/SpotlightCard";
 
 interface BookingSectionProps {
   content: SiteContent;
@@ -30,6 +30,12 @@ interface FormErrors {
   carModel?: string;
   preferredDate?: string;
 }
+
+const inputClass =
+  "mt-1.5 h-11 w-full rounded-[2px] border border-[#C9C1B2] bg-[#EDE6DC] px-3.5 text-[13px] text-[#373026] placeholder:text-[#877E6F] focus:border-[#3E1012] focus:outline-none";
+
+const labelClass =
+  "block text-[10px] font-medium uppercase tracking-[0.14em] text-[#6E6659]";
 
 export function BookingSection({
   content,
@@ -106,7 +112,12 @@ export function BookingSection({
 
       const payload = (await response.json()) as {
         error?: string;
-        booking?: { id: number; customerName: string; phone: string; serviceTitle: string };
+        booking?: {
+          id: number;
+          customerName: string;
+          phone: string;
+          serviceTitle: string;
+        };
       };
 
       if (!response.ok || !payload.booking) {
@@ -137,27 +148,97 @@ export function BookingSection({
   return (
     <section
       id="booking"
-      className="border-b border-white/10 bg-[#09090B] py-16 md:py-24"
+      className="bg-[#EEE7DD] py-16 text-[#373026] md:py-24"
     >
-      <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-10 px-4 md:px-6 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <p className="font-mono text-[12px] text-[#EA580C]">
-            [05] Обратная связь и запись
+      <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-12 px-4 md:px-8 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#877E6F]">
+            Обратная связь
           </p>
-          <h2 className="mt-2 text-[28px] leading-[1.12] font-medium tracking-[-0.02em] text-[#FAFAFA] md:text-[38px]">
-            Запись в техцентр и обратная связь
+          <h2 className="mt-2 font-serif text-[28px] leading-[1.12] font-normal uppercase tracking-[0.07em] text-[#373026] md:text-[36px]">
+            Запись в техцентр
           </h2>
-          <p className="mt-3 max-w-[36rem] text-[14px] leading-[1.6] text-[#A1A1AA]">
-            Оставьте контакты и описание задачи. Заявка сразу поступит
-            мастеру-приёмщику и в Telegram-бот техцентра.
+          <div className="my-5 h-px w-8 bg-[#877E6F]" />
+          <p className="text-[13px] leading-[1.65] text-[#6E6659]">
+            Оставьте контакты и описание задачи. Заявка сразу поступает
+            мастеру-приёмщику и дублируется в Telegram-бот сервиса.
           </p>
 
-          <SpotlightCard className="mt-8 p-6 md:p-8">
+          <dl className="mt-8 space-y-4 border-t border-[#D9D3C5] pt-6">
+            <div className="flex items-start gap-3">
+              <MapPin
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#3E1012]"
+                strokeWidth={1.5}
+              />
+              <div>
+                <dt className="text-[10px] uppercase tracking-[0.14em] text-[#877E6F]">
+                  Адрес
+                </dt>
+                <dd className="mt-0.5 text-[13px] font-medium text-[#373026]">
+                  {content.address}
+                </dd>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <Clock
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#3E1012]"
+                strokeWidth={1.5}
+              />
+              <div>
+                <dt className="text-[10px] uppercase tracking-[0.14em] text-[#877E6F]">
+                  Режим работы
+                </dt>
+                <dd className="mt-0.5 text-[13px] font-medium text-[#373026]">
+                  {content.workingHours}
+                </dd>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <Phone
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#3E1012]"
+                strokeWidth={1.5}
+              />
+              <div>
+                <dt className="text-[10px] uppercase tracking-[0.14em] text-[#877E6F]">
+                  Приёмка и консультация
+                </dt>
+                <dd className="mt-0.5 font-mono text-[14px] font-medium text-[#373026] tabular-nums">
+                  <a
+                    href={`tel:${content.phone.replace(/[^\d+]/g, "")}`}
+                    className="underline decoration-[#D9D3C5] underline-offset-4 hover:decoration-[#3E1012]"
+                  >
+                    {content.phone}
+                  </a>
+                </dd>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <Mail
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#3E1012]"
+                strokeWidth={1.5}
+              />
+              <div>
+                <dt className="text-[10px] uppercase tracking-[0.14em] text-[#877E6F]">
+                  Электронная почта
+                </dt>
+                <dd className="mt-0.5 text-[13px] font-medium text-[#373026]">
+                  {content.email}
+                </dd>
+              </div>
+            </div>
+          </dl>
+        </div>
+
+        <div className="lg:col-span-7">
+          <div className="rounded-[2px] border border-[#D9D3C5] bg-[#EDE6DC]/65 p-6 md:p-8">
             <form onSubmit={handleSubmit} noValidate>
               {submitError && (
                 <div
                   role="alert"
-                  className="mb-6 flex items-start gap-3 rounded-xl border border-[#DC2626]/40 bg-[#DC2626]/10 p-4 text-[14px] text-[#FCA5A5]"
+                  className="mb-6 flex items-start gap-3 rounded-[2px] border border-[#991B1B]/40 bg-[#991B1B]/10 p-4 text-[13px] text-[#7F1D1D]"
                 >
                   <AlertCircle
                     className="mt-0.5 h-4 w-4 shrink-0"
@@ -170,20 +251,20 @@ export function BookingSection({
               {submittedSummary && (
                 <div
                   role="status"
-                  className="mb-6 flex items-start gap-3 rounded-xl border border-[#16A34A]/35 bg-[#16A34A]/10 p-4 text-[14px] text-[#FAFAFA]"
+                  className="mb-6 flex items-start gap-3 rounded-[2px] border border-[#14532D]/35 bg-[#14532D]/10 p-4 text-[13px] text-[#14532D]"
                 >
                   <CheckCircle2
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#4ADE80]"
+                    className="mt-0.5 h-4 w-4 shrink-0"
                     strokeWidth={1.5}
                   />
                   <div>
-                    <div className="font-medium">
+                    <div className="font-semibold">
                       Заявка #{submittedSummary.id} принята,{" "}
                       {submittedSummary.name}
                     </div>
-                    <p className="mt-1 text-[#A1A1AA]">
+                    <p className="mt-1">
                       Услуга: {submittedSummary.service}. Перезвоним на{" "}
-                      <span className="font-mono text-[#FAFAFA] tabular-nums">
+                      <span className="font-mono tabular-nums">
                         {submittedSummary.phone}
                       </span>{" "}
                       в течение 15 минут в рабочее время.
@@ -192,12 +273,9 @@ export function BookingSection({
                 </div>
               )}
 
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label
-                    htmlFor="booking-name"
-                    className="block text-[13px] font-medium text-[#E4E4E7]"
-                  >
+                  <label htmlFor="booking-name" className={labelClass}>
                     Ваше имя
                   </label>
                   <input
@@ -215,20 +293,17 @@ export function BookingSection({
                       }
                     }}
                     placeholder="Тимур Каримов"
-                    className="mt-1.5 h-11 w-full rounded-lg border border-white/12 bg-[#09090B] px-3.5 text-[14px] text-[#FAFAFA] placeholder:text-[#52525B] focus:border-[#EA580C] focus:outline-none"
+                    className={inputClass}
                   />
                   {errors.customerName && (
-                    <p className="mt-1.5 text-[12px] text-[#F87171]">
+                    <p className="mt-1.5 text-[12px] text-[#991B1B]">
                       {errors.customerName}
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="booking-phone"
-                    className="block text-[13px] font-medium text-[#E4E4E7]"
-                  >
+                  <label htmlFor="booking-phone" className={labelClass}>
                     Телефон (+998)
                   </label>
                   <input
@@ -239,20 +314,17 @@ export function BookingSection({
                     value={phone}
                     onChange={(e) => handlePhoneChange(e.target.value)}
                     placeholder="+998 90 123-45-67"
-                    className="mt-1.5 h-11 w-full rounded-lg border border-white/12 bg-[#09090B] px-3.5 font-mono text-[14px] text-[#FAFAFA] tabular-nums placeholder:text-[#52525B] focus:border-[#EA580C] focus:outline-none"
+                    className={`${inputClass} font-mono tabular-nums`}
                   />
                   {errors.phone && (
-                    <p className="mt-1.5 text-[12px] text-[#F87171]">
+                    <p className="mt-1.5 text-[12px] text-[#991B1B]">
                       {errors.phone}
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="booking-car"
-                    className="block text-[13px] font-medium text-[#E4E4E7]"
-                  >
+                  <label htmlFor="booking-car" className={labelClass}>
                     Марка и модель автомобиля
                   </label>
                   <input
@@ -267,20 +339,17 @@ export function BookingSection({
                       }
                     }}
                     placeholder="Chevrolet Malibu 2 / Kia K5"
-                    className="mt-1.5 h-11 w-full rounded-lg border border-white/12 bg-[#09090B] px-3.5 text-[14px] text-[#FAFAFA] placeholder:text-[#52525B] focus:border-[#EA580C] focus:outline-none"
+                    className={inputClass}
                   />
                   {errors.carModel && (
-                    <p className="mt-1.5 text-[12px] text-[#F87171]">
+                    <p className="mt-1.5 text-[12px] text-[#991B1B]">
                       {errors.carModel}
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="booking-date"
-                    className="block text-[13px] font-medium text-[#E4E4E7]"
-                  >
+                  <label htmlFor="booking-date" className={labelClass}>
                     Желаемая дата визита
                   </label>
                   <input
@@ -297,21 +366,18 @@ export function BookingSection({
                         }));
                       }
                     }}
-                    className="mt-1.5 h-11 w-full rounded-lg border border-white/12 bg-[#09090B] px-3.5 font-mono text-[14px] text-[#FAFAFA] tabular-nums focus:border-[#EA580C] focus:outline-none"
+                    className={`${inputClass} font-mono tabular-nums`}
                   />
                   {errors.preferredDate && (
-                    <p className="mt-1.5 text-[12px] text-[#F87171]">
+                    <p className="mt-1.5 text-[12px] text-[#991B1B]">
                       {errors.preferredDate}
                     </p>
                   )}
                 </div>
               </div>
 
-              <div className="mt-5">
-                <label
-                  htmlFor="booking-service"
-                  className="block text-[13px] font-medium text-[#E4E4E7]"
-                >
+              <div className="mt-4">
+                <label htmlFor="booking-service" className={labelClass}>
                   Интересующая услуга
                 </label>
                 <select
@@ -319,7 +385,7 @@ export function BookingSection({
                   name="serviceTitle"
                   value={selectedService}
                   onChange={(e) => onChangeService(e.target.value)}
-                  className="mt-1.5 h-11 w-full rounded-lg border border-white/12 bg-[#09090B] px-3.5 text-[14px] text-[#FAFAFA] focus:border-[#EA580C] focus:outline-none"
+                  className={inputClass}
                 >
                   {services.map((service) => (
                     <option key={service.id} value={service.title}>
@@ -329,11 +395,8 @@ export function BookingSection({
                 </select>
               </div>
 
-              <div className="mt-5">
-                <label
-                  htmlFor="booking-comment"
-                  className="block text-[13px] font-medium text-[#E4E4E7]"
-                >
+              <div className="mt-4">
+                <label htmlFor="booking-comment" className={labelClass}>
                   Комментарий или симптомы неисправности
                 </label>
                 <textarea
@@ -343,16 +406,16 @@ export function BookingSection({
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="Опишите шум, ошибку на панели приборов или нужные работы"
-                  className="mt-1.5 w-full rounded-lg border border-white/12 bg-[#09090B] p-3.5 text-[14px] text-[#FAFAFA] placeholder:text-[#52525B] focus:border-[#EA580C] focus:outline-none"
+                  className="mt-1.5 w-full rounded-[2px] border border-[#C9C1B2] bg-[#EDE6DC] p-3.5 text-[13px] text-[#373026] placeholder:text-[#877E6F] focus:border-[#3E1012] focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#EA580C] px-6 text-[14px] font-medium text-white transition-[background-color,transform,opacity] duration-150 hover:bg-[#C2410C] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C] sm:w-auto"
+                className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[2px] bg-[#3E1012] px-6 text-[11px] font-medium uppercase tracking-[0.16em] text-[#F7FCF6] transition-colors duration-150 hover:bg-[#4D1D1F] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3E1012] sm:w-auto"
               >
-                <CalendarCheck className="h-4 w-4" strokeWidth={1.5} />
+                <CalendarCheck className="h-3.5 w-3.5" strokeWidth={1.5} />
                 <span>
                   {isSubmitting
                     ? "Отправка заявки..."
@@ -360,69 +423,7 @@ export function BookingSection({
                 </span>
               </button>
             </form>
-          </SpotlightCard>
-        </div>
-
-        <div className="lg:col-span-5 lg:pt-20">
-          <SpotlightCard className="p-6 md:p-8">
-            <h3 className="text-[19px] font-medium text-[#FAFAFA]">
-              Контакты техцентра
-            </h3>
-
-            <dl className="mt-6 space-y-5">
-              <div className="flex items-start gap-3">
-                <MapPin
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]"
-                  strokeWidth={1.5}
-                />
-                <div>
-                  <dt className="text-[12px] text-[#71717A]">Адрес</dt>
-                  <dd className="mt-0.5 text-[15px] font-medium text-[#FAFAFA]">
-                    {content.address}
-                  </dd>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <Clock
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]"
-                  strokeWidth={1.5}
-                />
-                <div>
-                  <dt className="text-[12px] text-[#71717A]">Режим работы</dt>
-                  <dd className="mt-0.5 text-[15px] font-medium text-[#FAFAFA]">
-                    {content.workingHours}
-                  </dd>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <Phone
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]"
-                  strokeWidth={1.5}
-                />
-                <div>
-                  <dt className="text-[12px] text-[#71717A]">
-                    Приёмка и консультация
-                  </dt>
-                  <dd className="mt-0.5 font-mono text-[15px] font-medium text-[#FAFAFA] tabular-nums">
-                    <a
-                      href={`tel:${content.phone.replace(/[^\d+]/g, "")}`}
-                      className="underline decoration-white/20 underline-offset-4 hover:decoration-[#EA580C]"
-                    >
-                      {content.phone}
-                    </a>
-                  </dd>
-                </div>
-              </div>
-            </dl>
-
-            <div className="mt-8 border-t border-white/10 pt-5 text-[13px] leading-[1.6] text-[#A1A1AA]">
-              Оплата принимается в узбекских сумах наличными, картами Uzcard,
-              Humo, Visa, Mastercard и перечислением для корпоративных
-              автопарков.
-            </div>
-          </SpotlightCard>
+          </div>
         </div>
       </div>
     </section>

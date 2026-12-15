@@ -1,20 +1,35 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Wrench } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import {
   WORKSHOP_STAGES,
   type SiteContent,
 } from "@/lib/default-content";
-import { SpotlightCard } from "./ui/SpotlightCard";
 
 gsap.registerPlugin(ScrollTrigger);
 
 interface ProcessSectionProps {
   content: SiteContent;
 }
+
+const GALLERY_PHOTOS = [
+  {
+    src: "/images/hero-bay.jpg",
+    caption: "Пост приёмки и подъёмники",
+  },
+  {
+    src: "/images/diagnostic-bench.jpg",
+    caption: "Инструментальный контроль узлов",
+  },
+  {
+    src: "/images/engine-precision.jpg",
+    caption: "Регламентный ремонт ДВС",
+  },
+];
 
 export function ProcessSection({ content }: ProcessSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -65,48 +80,66 @@ export function ProcessSection({ content }: ProcessSectionProps) {
     <section
       id="process"
       ref={sectionRef}
-      className="border-b border-white/10 bg-[#0D0D10] py-16 md:py-24"
+      className="border-b border-[#D9D3C5] bg-[#EEE7DD] py-16 text-[#373026] md:py-24"
     >
-      <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-12 px-4 md:px-6 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <div className="lg:sticky lg:top-24">
-            <p className="font-mono text-[12px] text-[#EA580C]">
-              [03] Инженерный процесс
+      <div className="mx-auto max-w-[1280px] space-y-16 px-4 md:px-8">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#877E6F]">
+              Регламент и подход
             </p>
-            <h2 className="mt-2 text-[28px] leading-[1.12] font-medium tracking-[-0.02em] text-[#FAFAFA] md:text-[38px]">
-              {content.aboutTitle}
+            <h2 className="mt-2 font-serif text-[28px] leading-[1.12] font-normal uppercase tracking-[0.07em] text-[#373026] md:text-[38px]">
+              Порядок приёмки и ремонта
             </h2>
-            <p className="mt-4 text-[15px] leading-[1.6] text-[#A1A1AA]">
-              {content.aboutText}
-            </p>
+            <div className="my-5 h-px w-8 bg-[#877E6F]" />
 
-            <SpotlightCard className="mt-8 border-[#EA580C]/25 bg-[#141211] p-6">
-              <div className="flex items-center gap-2 text-[13px] font-medium text-[#F97316]">
-                <Wrench className="h-4 w-4" strokeWidth={1.5} />
-                <span>Сезонное предложение</span>
+            <div className="rounded-[2px] border border-[#D9D3C5] bg-[#EDE6DC] p-5">
+              <div className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#3E1012]">
+                Сезонное предложение
               </div>
-              <h3 className="mt-2.5 text-[18px] font-medium text-[#FAFAFA]">
+              <h3 className="mt-2 text-[14px] font-semibold text-[#373026]">
                 {content.promoTitle}
               </h3>
-              <p className="mt-2 text-[14px] leading-[1.6] text-[#A1A1AA]">
+              <p className="mt-1.5 text-[13px] leading-[1.6] text-[#6E6659]">
                 {content.promoText}
               </p>
-            </SpotlightCard>
+            </div>
+
+            <a
+              href="#booking"
+              className="mt-6 inline-flex h-11 items-center gap-2.5 rounded-[2px] bg-[#3E1012] px-6 text-[11px] font-medium uppercase tracking-[0.16em] text-[#F7FCF6] transition-colors duration-150 hover:bg-[#4D1D1F]"
+            >
+              <span>Записаться на диагностику</span>
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+            </a>
+          </div>
+
+          <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#111B13] lg:col-span-7">
+            <Image
+              src="/images/diagnostic-bench.jpg"
+              alt="Ступичный узел, вентилируемый тормозной диск и динамометрический инструмент"
+              fill
+              sizes="(max-width: 1024px) 100vw, 58vw"
+              className="object-cover"
+            />
           </div>
         </div>
 
-        <div className="relative lg:col-span-7">
+        <div className="relative">
           <div
             aria-hidden="true"
-            className="absolute top-4 bottom-4 left-3.5 hidden w-px bg-white/10 sm:block"
+            className="absolute top-4 bottom-4 left-3.5 hidden w-px bg-[#D9D3C5] sm:block"
           >
             <div
               data-process-rail
-              className="h-full w-full origin-top bg-[#EA580C]"
+              className="h-full w-full origin-top bg-[#3E1012]"
             />
           </div>
 
-          <div data-stages-list className="space-y-4 sm:pl-10">
+          <div
+            data-stages-list
+            className="grid grid-cols-1 gap-4 sm:pl-10 lg:grid-cols-2"
+          >
             {WORKSHOP_STAGES.map((stage, index) => {
               const isActive = activeStage === index;
               return (
@@ -115,42 +148,62 @@ export function ProcessSection({ content }: ProcessSectionProps) {
                   type="button"
                   data-stage-card
                   onClick={() => setActiveStage(index)}
-                  className={`relative w-full rounded-2xl border p-6 text-left transition-[border-color,background-color] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C] ${
+                  className={`relative w-full rounded-[2px] border p-6 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3E1012] ${
                     isActive
-                      ? "border-[#EA580C]/60 bg-[#18181B]"
-                      : "border-white/10 bg-[#111113] hover:border-white/20"
+                      ? "border-[#3E1012] bg-[#F4EFE7]"
+                      : "border-[#D9D3C5] bg-[#EDE6DC] hover:border-[#877E6F]"
                   }`}
                 >
-                  <span
-                    aria-hidden="true"
-                    className={`absolute top-7 -left-[33px] hidden h-3 w-3 rounded-full border-2 transition-colors duration-200 sm:block ${
-                      isActive
-                        ? "border-[#EA580C] bg-[#EA580C]"
-                        : "border-white/25 bg-[#0D0D10]"
-                    }`}
-                  />
-
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span
-                      className={`font-mono text-[12px] tabular-nums ${
-                        isActive ? "text-[#F97316]" : "text-[#71717A]"
+                      className={`font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums ${
+                        isActive ? "text-[#3E1012]" : "text-[#877E6F]"
                       }`}
                     >
                       Этап {stage.index}
                     </span>
-                    <span className="rounded-md border border-white/10 bg-[#09090B] px-2.5 py-1 font-mono text-[12px] text-[#A1A1AA] tabular-nums">
+                    <span className="rounded-[2px] border border-[#D9D3C5] bg-[#EEE7DD] px-2.5 py-0.5 font-mono text-[11px] text-[#6E6659] tabular-nums">
                       {stage.metric}
                     </span>
                   </div>
-                  <h3 className="mt-3 text-[19px] font-medium text-[#FAFAFA]">
+                  <h3 className="mt-3 text-[15px] font-semibold uppercase tracking-[0.03em] text-[#373026]">
                     {stage.title}
                   </h3>
-                  <p className="mt-2 text-[14px] leading-[1.6] text-[#A1A1AA]">
+                  <p className="mt-2 text-[13px] leading-[1.6] text-[#6E6659]">
                     {stage.description}
                   </p>
                 </button>
               );
             })}
+          </div>
+        </div>
+
+        <div>
+          <div className="flex flex-col justify-between gap-2 border-b border-[#D9D3C5] pb-4 sm:flex-row sm:items-end">
+            <h3 className="font-serif text-[22px] uppercase tracking-[0.08em] text-[#373026]">
+              Рабочие посты техцентра
+            </h3>
+            <span className="text-[11px] uppercase tracking-[0.16em] text-[#877E6F]">
+              Юнусабадский район · Ташкент
+            </span>
+          </div>
+          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {GALLERY_PHOTOS.map((photo) => (
+              <figure key={photo.src} className="group">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#111B13]">
+                  <Image
+                    src={photo.src}
+                    alt={photo.caption}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <figcaption className="mt-2.5 text-[11px] uppercase tracking-[0.14em] text-[#6E6659]">
+                  {photo.caption}
+                </figcaption>
+              </figure>
+            ))}
           </div>
         </div>
       </div>

@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
-import "@fontsource/manrope/400.css";
-import "@fontsource/manrope/500.css";
-import "@fontsource/manrope/600.css";
+import "@fontsource/cormorant-garamond/400.css";
+import "@fontsource/cormorant-garamond/500.css";
+import "@fontsource/cormorant-garamond/600.css";
+import "@fontsource/cormorant-garamond/400-italic.css";
+import "@fontsource/montserrat/400.css";
+import "@fontsource/montserrat/500.css";
+import "@fontsource/montserrat/600.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "./globals.css";
@@ -23,7 +27,7 @@ export default function RootLayout({
         <meta name="page-type" content="service" />
         <meta name="site-kind" content="other" />
       </head>
-      <body className="bg-[#09090B] font-sans text-[#FAFAFA] antialiased selection:bg-[#EA580C]/30 selection:text-[#FAFAFA]">
+      <body className="bg-[#111B13] font-sans text-[#F7FCF6] antialiased selection:bg-[#3E1012] selection:text-[#F7FCF6]">
         {children}
       </body>
     </html>

@@ -4,14 +4,11 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   AlertCircle,
-  Check,
   Database,
   Loader2,
   MessageSquare,
-  Pencil,
   Send,
   Sparkles,
-  Trash2,
   X,
 } from "lucide-react";
 import type { ChatMessageItem, QaItem } from "@/lib/default-content";
@@ -57,9 +54,6 @@ export function AiAssistantWidget({
   const [inputValue, setInputValue] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [errorText, setErrorText] = useState<string | null>(null);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [editDraft, setEditDraft] = useState("");
-  const [busyMessageId, setBusyMessageId] = useState<number | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   const starterQuestions =
@@ -163,84 +157,6 @@ export function AiAssistantWidget({
     void submitQuestion(inputValue);
   }
 
-  function startEdit(message: ChatMessageItem) {
-    setEditingId(message.id);
-    setEditDraft(message.content);
-    setErrorText(null);
-  }
-
-  async function saveEdit(id: number) {
-    const cleaned = editDraft.trim();
-    if (!cleaned || !sessionId) return;
-
-    setBusyMessageId(id);
-    setErrorText(null);
-    try {
-      const response = await fetch(`/api/assistant/messages/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          sessionId,
-          content: cleaned,
-        }),
-      });
-
-      const payload = (await response.json()) as {
-        message?: ChatMessageItem;
-        error?: string;
-      };
-
-      if (!response.ok || !payload.message) {
-        setErrorText(payload.error || "Не удалось обновить сообщение.");
-        return;
-      }
-
-      const updatedMsg = payload.message;
-      setMessages((prev) =>
-        prev.map((m) => (m.id === id ? updatedMsg : m))
-      );
-      setEditingId(null);
-      setEditDraft("");
-    } catch {
-      setErrorText("Ошибка при сохранении сообщения.");
-    } finally {
-      setBusyMessageId(null);
-    }
-  }
-
-  async function deleteMessage(id: number) {
-    if (!sessionId) return;
-
-    setBusyMessageId(id);
-    setErrorText(null);
-    try {
-      const response = await fetch(
-        `/api/assistant/messages/${id}?sessionId=${encodeURIComponent(
-          sessionId
-        )}`,
-        {
-          method: "DELETE",
-        }
-      );
-
-      if (!response.ok) {
-        const payload = (await response.json()) as { error?: string };
-        setErrorText(payload.error || "Не удалось удалить сообщение.");
-        return;
-      }
-
-      setMessages((prev) => prev.filter((m) => m.id !== id));
-      if (editingId === id) {
-        setEditingId(null);
-        setEditDraft("");
-      }
-    } catch {
-      setErrorText("Ошибка при удалении сообщения.");
-    } finally {
-      setBusyMessageId(null);
-    }
-  }
-
   return (
     <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 md:right-6 md:bottom-[max(1.5rem,env(safe-area-inset-bottom))]">
       <AnimatePresence>
@@ -310,8 +226,6 @@ export function AiAssistantWidget({
 
               {messages.map((message) => {
                 const isUser = message.role === "user";
-                const isEditing = editingId === message.id;
-                const isBusy = busyMessageId === message.id;
 
                 return (
                   <motion.div
@@ -352,66 +266,8 @@ export function AiAssistantWidget({
                         </div>
                       )}
 
-                      {isEditing ? (
-                        <div className="space-y-2">
-                          <textarea
-                            value={editDraft}
-                            onChange={(e) => setEditDraft(e.target.value)}
-                            rows={3}
-                            aria-label="Редактировать текст сообщения"
-                            className="w-full rounded-[2px] border border-[#877E6F] bg-[#EEE7DD] p-2 text-[13px] text-[#373026] focus:border-[#3E1012] focus:outline-none"
-                          />
-                          <div className="flex items-center justify-end gap-1.5">
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() => void saveEdit(message.id)}
-                              className="inline-flex h-7 items-center gap-1 rounded-[2px] bg-[#3E1012] px-2.5 text-[11px] font-medium text-[#F7FCF6] disabled:opacity-60"
-                            >
-                              <Check className="h-3 w-3" strokeWidth={1.5} />
-                              <span>Сохранить</span>
-                            </button>
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() => setEditingId(null)}
-                              className="inline-flex h-7 items-center rounded-[2px] border border-[#C9C1B2] bg-[#EDE6DC] px-2 text-[11px] text-[#373026]"
-                            >
-                              Отмена
-                            </button>
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="whitespace-pre-wrap">{message.content}</p>
-                      )}
+                      <p className="whitespace-pre-wrap">{message.content}</p>
                     </div>
-
-                    {!isEditing && (
-                      <div className="mt-1 flex items-center gap-2.5 px-1">
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          data-testid="edit-message-btn"
-                          onClick={() => startEdit(message)}
-                          aria-label="Редактировать сообщение"
-                          className="inline-flex items-center gap-1 text-[11px] text-[#6E6659] transition-colors duration-150 hover:text-[#373026] disabled:opacity-50"
-                        >
-                          <Pencil className="h-3 w-3" strokeWidth={1.5} />
-                          <span>Изменить</span>
-                        </button>
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          data-testid="delete-message-btn"
-                          onClick={() => void deleteMessage(message.id)}
-                          aria-label="Удалить сообщение"
-                          className="inline-flex items-center gap-1 text-[11px] text-[#6E6659] transition-colors duration-150 hover:text-[#991B1B] disabled:opacity-50"
-                        >
-                          <Trash2 className="h-3 w-3" strokeWidth={1.5} />
-                          <span>Удалить</span>
-                        </button>
-                      </div>
-                    )}
                   </motion.div>
                 );
               })}

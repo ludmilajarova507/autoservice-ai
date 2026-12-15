@@ -13,7 +13,7 @@
   - `src/lib/text-match.ts` — нормализация, фильтрация стоп-слов, стемминг и поиск лучшего совпадения в `qa_entries` (приоритет записей `admin`).
   - `src/lib/ai-client.ts` — интеграция `gemini-3.1-flash-lite` (`@google/genai` Interactions API) и `groq` (`llama-3.3-70b-versatile`) с актуальным прайсом в сумах в системном промпте + `MOCK_AI=true` для тестов.
   - `src/lib/content-service.ts` — чтение контента, услуг и Q&A из Neon БД.
-  - API-маршруты: `GET /api/content`, `POST /api/bookings`, `POST /api/assistant/ask` (БД → ИИ + автосохранение новой пары Q&A в Neon), `GET /api/assistant/messages`, `PATCH/DELETE /api/assistant/messages/[id]`.
+  - API-маршруты: `GET /api/content`, `POST /api/bookings`, `POST /api/assistant/ask` (БД → ИИ + автосохранение новой пары Q&A в Neon), `GET /api/assistant/messages` (публичный виджет ассистента работает только на чтение/диалог; редактирование и удаление сообщений доступны исключительно в админ-панели `/admin`).
 - **Админ-панель `/admin` (Шаг 5):**
   - `src/lib/auth.ts` — подписанная HMAC-SHA256 `httpOnly` cookie (`apex_admin_session`), проверка пароля `ADMIN_PASSWORD` через `timingSafeEqual`, `requireAdmin()`.
   - `src/lib/admin-service.ts`, `src/lib/admin-types.ts` — серверная загрузка сводки, контента, услуг, базы Q&A, сообщений и заявок.

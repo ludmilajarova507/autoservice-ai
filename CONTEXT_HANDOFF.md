@@ -3,7 +3,8 @@
 > Все 7 этапов из `TASKS.md` завершены и проверены.
 
 ## Итоговое состояние проекта
-- **Статус:** Шаги 1–7 полностью выполнены, протестированы (`lint`, `typecheck`, `build`, Playwright E2E `5 passed`) и отправлены в GitHub (`https://github.com/ludmilajarova507/autoservice-ai`).
+- **Статус:** Шаги 1–7 полностью выполнены, протестированы (`lint`, `typecheck`, `build`, Playwright E2E `5 passed`), задеплоены на Netlify и отправлены в GitHub (`https://github.com/ludmilajarova507/autoservice-ai`).
+- **Продакшн URL (Netlify):** `https://apeks-service-uz.netlify.app`
 - **Папка проекта:** `d:\Курсы ИИ разработчик\Уроки по курсу Al разработчик\autoservice-ai`
 
 ## Ключевые компоненты и решения

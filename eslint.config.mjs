@@ -19,6 +19,7 @@ const eslintConfig = defineConfig([
     ".pglite-data/**",
     ".pglite-test/**",
     "next-env.d.ts",
+    ".netlify/**",
   ]),
 ]);
 
